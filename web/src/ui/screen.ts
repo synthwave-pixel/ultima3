@@ -99,6 +99,7 @@ import {
   applyMenuKey,
   MENU_SOUNDS,
   GamepadReader,
+  interruptedBy,
   type MenuWindow,
   HINT_ROWS,
   wrapText,
@@ -106,6 +107,7 @@ import {
 } from './menus.ts';
 import { DungeonCell } from '../game/world.ts';
 import { LetterLayer } from './letterLayer.ts';
+import { padNotice } from './padNotice.ts';
 
 export const COLUMNS = 40;
 export const ROWS = 24;
@@ -489,16 +491,26 @@ export class Screen implements GameIO {
     // menu would otherwise pass turn after turn. Held directions still repeat, for walking.
     const buttons: string[] = [Key.A, Key.B, Key.X, Key.Y, Key.Pause, Key.Escape];
     keyboard.dropRepeat = (key) => buttons.includes(this.inputMode === 'controller' ? controllerKeyFor(key) : key);
-    this.gamepads = new GamepadReader(keyboard, () => {
-      this.useController();
-      this.onGamepadPress?.();
-    });
+    this.gamepads = new GamepadReader(
+      keyboard,
+      () => {
+        this.useController();
+        this.onGamepadPress?.();
+      },
+      undefined,
+      undefined,
+      undefined,
+      // The pad played lost, and one back: said on the page, the game going on (padNotice.ts, #40).
+      padNotice,
+    );
     // A press starts the map again after Battery saver's rest; a window coming back starts it after a hold.
     keyboard.onKey = () => this.wake();
     if (typeof window !== 'undefined') {
       window.addEventListener('focus', () => this.wake());
       document.addEventListener('visibilitychange', () => this.wake());
       window.addEventListener('gamepadconnected', () => this.readPads(true));
+      // A key or a tap: what the pad holds spent, so a pad frozen with a way held stops at the player's next key (#40).
+      interruptedBy(window, this.gamepads);
     }
     this.readPads();
     this.wake();

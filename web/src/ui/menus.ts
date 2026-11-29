@@ -448,9 +448,18 @@ export function applyMenuKey(menu: MenuWindow, options: MenuOption[], visible: M
  * hands a pad's state to every page it shows. What is held as the focus
  * comes back counts once let go and pressed again.
  */
+/** How soon after a change on the pad a key or a tap counts as the same press (`interrupt`): a quarter of a second. */
+const SAME_PRESS_MS = 250;
+
 export class GamepadReader {
   /** For each key held: when it went down, when it last counted, and whether a new scene has spent it. */
   private held = new Map<string, { since: number; last: number; spent: boolean }>();
+  /** When what the pad played has down last changed, as the game reads it (`interrupt`), and what it was. */
+  private changed = -Infinity;
+  private downWas = '';
+  /** Whether a pad is being played (Played has one), and whether one was lost since: its return is said. */
+  private playing = false;
+  private lost = false;
   /** The keyboard's `holdBreaks` when last read: a new count spends every direction held. */
   private breaks = 0;
   /** The pad played last, and each pad's stick axes seen at rest: only these steer. */
@@ -462,7 +471,22 @@ export class GamepadReader {
     private readonly now: () => number = () => performance.now(),
     private readonly pads: () => PadList = browserPads,
     private readonly focused: () => boolean = windowFocused,
+    /** Told when the pad played is lost (true) - gone from the browser's list - and when one is played again (false). */
+    private readonly onLost: (lost: boolean) => void = () => {},
   ) {}
+
+  /**
+   * Something else done on the page - a key on the keyboard, a tap or a click (`interruptedBy`): what the pad holds is
+   * spent, repeating no more until it is let go and pressed again (#40). A pad can freeze with a way held while the
+   * browser goes on listing it as it was, which cannot be told from a way truly held, and the way went on 50 times
+   * and more after it was let go; now the player's next key stops it. Nothing is sent, and what is pressed after
+   * counts as ever. A key in the same moment as a change on the pad is the same press, not something else done:
+   * Steam's controller layouts can send a key along with the pad's own button, and that held way would never repeat.
+   */
+  interrupt(at: number = this.now()): void {
+    if (at - this.changed < SAME_PRESS_MS) return;
+    for (const was of this.held.values()) was.spent = true;
+  }
 
   /** Whether any pad is connected: the screen reads them only while one is (screen.ts `readPads`). */
   connected(): boolean {
@@ -481,6 +505,17 @@ export class GamepadReader {
     const all = connectedPads(this.pads());
     // The pad played last: its buttons, and its stick axes once seen at rest.
     const read = this.played.pick(all);
+    // The pad played gone from the browser's list (#40: tuono21's went silent mid-game till it was power-cycled):
+    // what it held is let go below, none of it down, and the player told; and told again when one is played.
+    if (!read && this.playing) {
+      this.playing = false;
+      this.lost = true;
+      this.onLost(true);
+    } else if (read && !this.playing) {
+      this.playing = true;
+      if (this.lost) this.onLost(false);
+      this.lost = false;
+    }
     const down = (button: number): boolean => !!read && pressed(read.pad, button);
     const stick = (n: number): number => (read ? this.played.rest.axis(read.pad, read.place, n) : 0);
     // Out of focus nothing is sent, and what is held is spent: let go and pressed again to count.
@@ -502,6 +537,10 @@ export class GamepadReader {
       [Key.Left, down(14) || x < -0.5],
       [Key.Right, down(15) || x > 0.5],
     ];
+    // What the pad has down as the game reads it - its axes only once seen at rest and past the dead zone, so a stick
+    // drifting about its middle is no change every frame - and when that last changed (interrupt).
+    const downNow = map.map(([, isDown]) => (isDown ? '1' : '0')).join('');
+    if (downNow !== this.downWas) [this.downWas, this.changed] = [downNow, t];
     // The held ways due a repeat: of these, the one that has waited longest goes (two held go in turn).
     let due: { key: string; last: number } | null = null;
     for (const [key, isDown] of map) {
@@ -542,4 +581,22 @@ export function foldedLabel(text: string, count: number, width: number): string 
   if (count <= 1 || !text.trim()) return text;
   for (const tag of [` (x${count})`, ` x${count}`, `x${count}`]) if (text.length + tag.length <= width) return text + tag;
   return text.trimEnd().slice(0, width - ` x${count}`.length) + ` x${count}`;
+}
+
+/**
+ * What the pad holds spent (GamepadReader.interrupt) at anything else the player does on `target` (the page's window):
+ * a key pressed on the keyboard - its first press, not the system's repeats of it - or a tap or a click (#40). Returns
+ * what takes the listening away.
+ */
+export function interruptedBy(target: EventTarget, reader: { interrupt(): void }): () => void {
+  const key = (e: Event): void => {
+    if (!(e as KeyboardEvent).repeat) reader.interrupt();
+  };
+  const tap = (): void => reader.interrupt();
+  target.addEventListener('keydown', key, { capture: true });
+  target.addEventListener('pointerdown', tap, { capture: true });
+  return () => {
+    target.removeEventListener('keydown', key, { capture: true });
+    target.removeEventListener('pointerdown', tap, { capture: true });
+  };
 }
