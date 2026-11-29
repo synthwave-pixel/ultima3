@@ -41,7 +41,9 @@ runs:
         }
         export -f apt_get
         for attempt in 1 2 3; do
-          if timeout 300 bash -c 'apt_get update && apt_get install -y --no-install-recommends $PACKAGES'; then break; fi
+          # -f: a cache short of a package (one the image held when it was made) leaves dpkg -i half done above;
+          # without it apt refuses every attempt with "unmet dependencies" (flatpak's libjson-glib, the 2026-11-29 release's site job).
+          if timeout 300 bash -c 'apt_get update && apt_get install -y -f --no-install-recommends $PACKAGES'; then break; fi
           [ "$attempt" = 3 ] && exit 1
           echo "apt attempt $attempt failed; trying again"; sleep 15
         done
