@@ -2380,6 +2380,14 @@ export class Screen implements GameIO {
     }
   }
 
+  async chooseListed(options: MenuOption[], echo: 'none' | 'key' | 'line', title: string): Promise<string> {
+    const picked = await this.runMenu(title, options, 1);
+    const key = picked < 0 ? '' : options[picked].key;
+    if (echo !== 'none') this.print(key || ' ');
+    if (echo === 'line') this.print('\n');
+    return key;
+  }
+
   async chooseOption(options: MenuOption[], echo: 'none' | 'key' | 'line', place?: MenuPlacement): Promise<string> {
     let key = '';
     for (;;) {

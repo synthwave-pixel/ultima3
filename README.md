@@ -308,7 +308,9 @@ opened with a key press. The Apple II commands, one letter each:
     Shortcuts: ! cast the heal the party needs, @ safe chest, $ light
 
 A "whom" prompt takes a member number, or Up and Down through the stats
-boxes and Enter. The same controls are in the game under Pause > Help.
+boxes and Enter. A shop's Buy and Sell lists, Ready's and Wear's, and the
+spell books open as lists in this mode too: type a letter as ever, or
+Up, Down and Enter. The same controls are in the game under Pause > Help.
 
 ### The Pause menu
 
@@ -364,7 +366,9 @@ These apply whatever tile set and sound set are chosen.
   gives its book name, its cost against the caster's mana and what it
   does.
 - The weapon and armour shops skip "list (Y/N)?" and go straight to Buy
-  or Sell, since the Buy menu lists the wares with their prices.
+  or Sell, since the Buy menu lists the wares with their prices (in
+  keyboard mode too), and ask "Buy ... for ...gp? (Y/N)" before taking
+  the gold.
 - Shortcuts cast at once, with no prompts, choosing the caster with the
   most mana: "Cast (Heal)" or "Cast (Great heal)" leads the menu when
   someone is hurt; "Cast (Safe chest)" sits under Get chest on a chest;

@@ -144,6 +144,12 @@ export class FakeIO implements GameIO {
   async chooseFromList(options: MenuOption[]): Promise<string> {
     return this.chooseOption(options, 'none');
   }
+  /** The lists shown as menus in either mode (shop wares, gear, spells): their options and titles, for a test to see. */
+  listed: { title: string; options: MenuOption[] }[] = [];
+  async chooseListed(options: MenuOption[], echo: 'none' | 'key' | 'line', title: string): Promise<string> {
+    this.listed.push({ title, options });
+    return this.chooseOption(options, echo);
+  }
   /** Answered from `inputs` as comma-separated values; an empty entry cancels. */
   async allocatePoints(labels: string[]): Promise<number[] | null> {
     const t = this.inputs.shift();

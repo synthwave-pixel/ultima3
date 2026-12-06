@@ -365,7 +365,7 @@ export async function readyWeapon(world: World, io: GameIO, member?: number): Pr
   }
   const p = world.member(member);
   io.printMessage(Msg.Weapon);
-  const key = await io.chooseOption(ownedItems(world, p, true, 'P'), 'key');
+  const key = await io.chooseListed(ownedItems(world, p, true, 'P'), 'key', 'Weapon');
   if (!key) return cancelled(world, io);
   if (key < 'A' || key > 'P') return error(Msg.NotOwned);
   const index = key.charCodeAt(0) - 'A'.charCodeAt(0);
@@ -388,7 +388,7 @@ export async function wearArmour(world: World, io: GameIO): Promise<void> {
   if (n < 1 || n > 4) return error(Msg.NoSuchPlayer);
   const p = world.member(n - 1);
   io.printMessage(Msg.Armour);
-  const key = await io.chooseOption(ownedItems(world, p, false, 'H'), 'key');
+  const key = await io.chooseListed(ownedItems(world, p, false, 'H'), 'key', 'Armour');
   if (!key) return cancelled(world, io);
   if (key < 'A' || key > 'H') return error(Msg.NotOwned);
   const index = key.charCodeAt(0) - 'A'.charCodeAt(0);

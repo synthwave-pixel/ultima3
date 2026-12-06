@@ -82,8 +82,8 @@ describe('shops', () => {
     const p = world.member(1); // Roderic, a ranger, dagger in hand
     world.party.gold = 500;
     world.party.surfaceX = 0; // a basic shop
-    // No list; buy a mace; decline to ready it; Escape leaves the shop (buying stays in buy mode, as in the original).
-    io.keys = ['N', 'B', 'C', 'N', Key.Escape];
+    // Buy a mace, sure; decline to ready it; Escape leaves the shop (buying stays in buy mode, as in the original).
+    io.keys = ['B', 'C', 'Y', 'N', Key.Escape];
     await shop(world, io, 3, 1);
     expect(io.output).toContain('WEAPONS SHOP');
     expect(io.output).toContain('Readied: Dagger');
@@ -93,7 +93,7 @@ describe('shops', () => {
     expect(p.bytes[48]).toBe(1);
     expect(world.party.gold).toBe(470);
     // Sell it back.
-    io.keys = ['N', 'S', 'C', Key.Escape];
+    io.keys = ['S', 'C', Key.Escape];
     await shop(world, io, 3, 1);
     expect(io.output).toContain('Thank you');
     expect(world.party.weapons(2)).toBe(0);
@@ -105,7 +105,7 @@ describe('shops', () => {
     const p = world.member(1);
     world.party.gold = 500;
     world.party.surfaceX = 0;
-    io.keys = ['N', 'B', 'G', 'Y', Key.Escape]; // a sword, readied
+    io.keys = ['B', 'G', 'Y', 'Y', Key.Escape]; // a sword, sure, readied
     await shop(world, io, 3, 1);
     expect(io.output).toContain('Sword Ready');
     expect(p.bytes[48]).toBe(6);
@@ -117,7 +117,7 @@ describe('shops', () => {
     const { world, io } = townWorld();
     world.party.gold = 500;
     world.party.surfaceX = 0;
-    io.keys = ['N', 'B', 'H', Key.Escape]; // a 2-H sword for the thief (member 0): no offer
+    io.keys = ['B', 'H', 'Y', Key.Escape]; // a 2-H sword for the thief (member 0): no offer
     await shop(world, io, 3, 0);
     expect(io.output).not.toContain('Ready it?');
     expect(world.party.weapons(7)).toBe(1);
@@ -523,7 +523,7 @@ describe('the weapons and armour shops', () => {
 
   it('an ordinary weapons shop sells the dagger through the 2-H sword and nothing dearer', async () => {
     const { world, io } = shopWorld(MapValue.LetterA, 19); // 19 & 7 = 3: weapons
-    io.keys = ['1', 'N', 'B', 'H', 'I', ' ']; // I is not offered; space is Nothing
+    io.keys = ['1', 'B', 'H', 'Y', 'I', ' ']; // I is not offered; space is Nothing
     await transactToward(world, io, 1, 0);
     expect(world.party.weapons(7)).toBe(1); // a 2-H sword, in the party bag
     expect(world.party.weapons(8)).toBe(0); // no +2 axe
@@ -532,7 +532,7 @@ describe('the weapons and armour shops', () => {
 
   it('an ordinary armour shop sells cloth through plate and nothing dearer', async () => {
     const { world, io } = shopWorld(MapValue.LetterA, 20); // 20 & 7 = 4: armour
-    io.keys = ['1', 'N', 'B', 'E', 'F', ' '];
+    io.keys = ['1', 'B', 'E', 'Y', 'F', ' '];
     await transactToward(world, io, 1, 0);
     expect(world.party.armour(4)).toBe(1); // plate
     expect(world.party.armour(5)).toBe(0); // no +2 chain
@@ -541,13 +541,13 @@ describe('the weapons and armour shops', () => {
   it('Dawn sells up to the +4 sword and +2 plate, never exotics', async () => {
     const { world, io } = shopWorld(MapValue.LetterA, 19);
     world.party.surfaceX = 37;
-    io.keys = ['1', 'N', 'B', 'O', 'P', ' '];
+    io.keys = ['1', 'B', 'O', 'Y', 'P', ' '];
     await transactToward(world, io, 1, 0);
     expect(world.party.weapons(14)).toBe(1); // +4 sword
     expect(world.party.weapons(15)).toBe(0); // exotic refused
     const armour = shopWorld(MapValue.LetterA, 20);
     armour.world.party.surfaceX = 37;
-    armour.io.keys = ['1', 'N', 'B', 'G', 'H', ' '];
+    armour.io.keys = ['1', 'B', 'G', 'Y', 'H', ' '];
     await transactToward(armour.world, armour.io, 1, 0);
     expect(armour.world.party.armour(6)).toBe(1); // +2 plate
     expect(armour.world.party.armour(7)).toBe(0);

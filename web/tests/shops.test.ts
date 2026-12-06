@@ -153,7 +153,7 @@ describe('weighing an armament for a member, on a card over the party panel', ()
       menus.push(options);
       return choose(options, echo);
     };
-    io.keys = ['N', 'B', 'C', 'Y', Key.Escape]; // buy a mace, ready it, and leave
+    io.keys = ['B', 'C', 'Y', 'Y', Key.Escape]; // buy a mace, sure, ready it, and leave
     await shop(world, io, 3, 0);
     const buys = menus.filter((m) => m.some((o) => o.key === 'C' && o.label.includes('Mace')));
     expect(buys).toHaveLength(2);
@@ -162,7 +162,7 @@ describe('weighing an armament for a member, on a card over the party panel', ()
     expect(rows(after.find((o) => o.key === 'B')!.card!).slice(1, 4)).toEqual(['vs Mace [dim]', '', 'Damage       -3 [worse]']);
     // Selling the dagger it put back in the bag: no weighing for buying on the Sell list.
     menus.length = 0;
-    io.keys = ['N', 'S', Key.Escape];
+    io.keys = ['S', Key.Escape];
     await shop(world, io, 3, 0);
     const sell = menus.find((m) => m.some((o) => o.key === 'B' && o.label.includes('Dagger')))!;
     expect(sell.map((o) => o.card ?? null)).toEqual(sell.map(() => null));
@@ -180,7 +180,7 @@ describe('weighing an armament for a member, on a card over the party panel', ()
       menus.push(options);
       return choose(options, echo);
     };
-    io.keys = ['N', 'B', Key.Escape]; // no list, Buy, and leave
+    io.keys = ['B', Key.Escape]; // Buy, and leave
     await shop(world, io, 3, 0);
     const buy = menus.find((m) => m.some((o) => o.key === 'C' && o.label.includes('Mace')))!;
     const mace = buy.find((o) => o.key === 'C')!;
@@ -188,76 +188,70 @@ describe('weighing an armament for a member, on a card over the party panel', ()
     expect(rows(buy.find((o) => o.key === 'B')!.card!)[1]).toBe('In hand now [dim]');
   });
 
-  // Issue #21: the price list lettered the Dagger A and the Buy menu B, so every letter read off the list bought the
-  // ware before it. The original (`PrintWeaponList`, `PrintArmourList`) letters both from B, A being hands and skin.
+  // Players without a controller saw no wares to buy or sell: the Buy and Sell letters were asked with nothing on the
+  // screen but a price list that had scrolled up (keyboard prompts only), and nothing at all of what the bag held to
+  // sell. Both are menus in either input mode now, and the "list (Y/N)?" before them is not asked.
   it.each([
-    ['weapons', 3, 0],
-    ['weapons at Dawn', 3, 37],
-    ['armour', 4, 0],
-    ['armour at Dawn', 4, 37],
-  ])("letters the %s price list as the Buy menu takes each ware's key", async (_name, type, surfaceX) => {
-    const world = newWorld();
-    member(world, 'F', 1, 1);
-    world.party.gold = 500;
-    world.party.surfaceX = surfaceX;
-    const menus: MenuOption[][] = [];
-    const io = new FakeIO(world.resources);
-    const choose = io.chooseOption.bind(io);
-    io.chooseOption = (options, echo) => {
-      menus.push(options);
-      return choose(options, echo);
-    };
-    // The list, its pages turned (spare keys are passed over at Buy or sell?), then Buy, and leave.
-    io.keys = ['Y', ...Array<string>(6).fill('Z'), 'B', Key.Escape];
-    await shop(world, io, type, 0);
-    const listed = [...io.output.matchAll(/^([A-Z]):(.+?) *(\d+)gp$/gm)].map(([, letter, name, price]) => ({ letter, name, price }));
-    const buy = menus.find((m) => m.some((o) => o.label.endsWith('gp')))!;
-    const wares = buy.filter((o) => o.label.endsWith('gp'));
-    expect(listed.length).toBe(wares.length);
-    expect(listed[0].letter).toBe('B');
-    for (const { letter, name, price } of listed) {
-      const ware = buy.find((o) => o.key === letter);
-      expect(ware, `${letter}:${name}`).toBeDefined();
-      const [, wareName, warePrice] = /^[A-Z] (.+) (\d+)gp$/.exec(ware!.label)!;
-      expect(name.startsWith(wareName), `${letter}:${name} vs ${ware!.label}`).toBe(true); // the list adds a plural s
-      expect(warePrice).toBe(price);
-    }
-  });
-
-  // A menu shows the wares with their prices, so with one the shop asks no "list (Y/N)?": it goes to Buy or Sell.
-  it.each([
-    ['weapons', 3, 'WEAPONS SHOP!'],
-    ['armour', 4, 'ARMOUR SHOP!'],
-  ])('offers no price list in the %s shop when its prompts are menus', async (_name, type, welcome) => {
+    ['keys', false],
+    ['menus', true],
+  ])('shows the Buy and Sell lists as menus when prompts are %s', async (_name, menus) => {
     const world = newWorld();
     member(world, 'F', 1, 1);
     world.party.gold = 500;
     world.party.surfaceX = 0;
-    const menus: MenuOption[][] = [];
+    world.addGear(true, 3); // a sling in the bag, to sell
     const io = new FakeIO(world.resources);
-    io.showsMenus = true;
-    const choose = io.chooseOption.bind(io);
-    io.chooseOption = (options, echo) => {
-      menus.push(options);
-      return choose(options, echo);
-    };
+    io.showsMenus = menus;
     io.keys = ['B', Key.Escape]; // Buy, and leave
-    await shop(world, io, type, 0);
-    expect(io.output).toContain(welcome);
+    await shop(world, io, 3, 0);
+    expect(io.output).toContain('WEAPONS SHOP!');
     expect(io.output).not.toContain('list (Y/N)');
-    expect(io.output).not.toContain('AVAILABLE');
-    expect(menus[0].map((o) => o.key)).toEqual(['B', 'S']); // the first question is Buy or Sell
-    expect(io.output).toContain('Buy or Sell?-B');
+    expect(io.listed.map((l) => l.title)).toEqual(['Buy']);
+    expect(io.listed[0].options.map((o) => o.label).slice(0, 3)).toEqual(['B Dagger 5gp', 'C Mace 30gp', 'D Sling 60gp']);
+    io.keys = ['S', Key.Escape]; // Sell, and leave
+    await shop(world, io, 3, 0);
+    expect(io.listed.map((l) => l.title)).toEqual(['Buy', 'Sell']);
+    expect(io.listed[1].options.map((o) => o.label)).toEqual(['D Sling 60gp', 'Nothing']);
   });
 
-  it('still offers the price list when prompts are keys, as the Apple II did', async () => {
+  // Issue #21's letters, kept: each ware is bought by the letter its line shows, A being hands and skin.
+  it.each([
+    ['weapons', 3, 0, 'D', true, 3, 'Sling'],
+    ['weapons at Dawn', 3, 37, 'H', true, 7, '2-H-Swd'],
+    ['armour', 4, 0, 'C', false, 2, 'Leather'],
+    ['armour at Dawn', 4, 37, 'F', false, 5, '+2 Chain'],
+  ])('buys from the %s list the ware its letter shows', async (_name, type, surfaceX, letter, isWeapon, index, name) => {
     const world = newWorld();
     member(world, 'F', 1, 1);
+    world.party.gold = 9000; // Dawn's dearest is over 6000
+    world.party.surfaceX = surfaceX;
+    const io = new FakeIO(world.resources);
+    io.keys = ['B', letter, 'Y', 'N', Key.Escape]; // Buy, the ware, sure, not readied now, and leave
+    await shop(world, io, type, 0);
+    const shown = io.listed[0].options.find((o) => o.key === letter)!;
+    // Every ware's question fits the message area's 16 columns.
+    for (const line of io.output.split('\n')) expect(line.replace(/-[YN]$/, '-').length, line).toBeLessThanOrEqual(16);
+    expect(shown.label).toMatch(new RegExp(`^${letter} ${name.replace(/[+]/g, '\\+')} \\d+gp$`));
+    expect(world.party.gear(isWeapon, index)).toBe(1);
+  });
+
+  it('asks before taking the gold for a ware, and takes none at No', async () => {
+    const world = newWorld();
+    member(world, 'F', 1, 1);
+    world.party.gold = 500;
     world.party.surfaceX = 0;
     const io = new FakeIO(world.resources);
-    io.keys = ['N', 'B', Key.Escape];
+    io.keys = ['B', 'D', 'N', Key.Escape]; // Buy a sling, not sure after all, and leave
     await shop(world, io, 3, 0);
-    expect(io.output).toContain('list (Y/N)?-N');
+    expect(io.output).toContain('Buy Sling for\n60gp? (Y/N)-N');
+    expect(world.party.gold).toBe(500);
+    expect(world.party.gear(true, 3)).toBe(0);
+    expect(io.listed.length).toBe(2); // back at the list after No
+    io.keys = ['B', 'D', 'Y', 'N', Key.Escape]; // and again, sure this time
+    await shop(world, io, 3, 0);
+    expect(io.output).toContain('Buy Sling for\n60gp? (Y/N)-Y');
+    expect(world.party.gold).toBe(440);
+    expect(world.party.gear(true, 3)).toBe(1);
   });
 
   it("fits the guild's wares and prices whole in a menu window", async () => {

@@ -174,9 +174,15 @@ export interface GameIO {
    */
   chooseOption(options: MenuOption[], echo: 'none' | 'key' | 'line', place?: MenuPlacement): Promise<string>;
   /**
+   * Pick one of a list the player cannot see otherwise (a shop's wares, the
+   * bag's weapons, a book of spells): a menu in either input mode, its keys
+   * still typed as the original read them. Resolves and echoes as
+   * `chooseOption`; `title` heads the window.
+   */
+  chooseListed(options: MenuOption[], echo: 'none' | 'key' | 'line', title: string): Promise<string>;
+  /**
    * Whether `chooseOption` shows its options as a menu (a controller) rather
-   * than reading a key: a question whose answer the menu shows anyway, such
-   * as a shop's "list (Y/N)?", need not be asked.
+   * than reading a key.
    */
   readonly showsMenus: boolean;
   /** What the player last pressed: a keyboard, a controller or the touch pad (a tip's wording: snap.ts combatTip). */

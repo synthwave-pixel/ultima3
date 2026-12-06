@@ -340,12 +340,13 @@ async function chooseEither(world: World, io: GameIO, member: number): Promise<n
 
 async function chooseCleric(world: World, io: GameIO, member: number): Promise<number> {
   io.printMessage(Msg.ClericSpell);
-  const key = await io.chooseOption(
+  const key = await io.chooseListed(
     spellList(
       io,
       Array.from('ABCDEFGHIJKLMNOP', (l) => spellOption(world, l.charCodeAt(0) - 65 + 16, l, member, io.showsMenus)),
     ),
     'line',
+    'Cleric spell',
   );
   if (!key || world.done) return CANCELLED;
   return key.charCodeAt(0) - 'A'.charCodeAt(0) + 16;
@@ -355,12 +356,13 @@ async function chooseWizard(world: World, io: GameIO, member: number): Promise<n
   io.printMessage(Msg.WizardSpell);
   const letters = world.party.exodusDestroyed ? 'ABCDEFGHIJKLMNOPQRS' : 'ABCDEFGHIJKLMNOP';
   const number = (l: string) => ({ Q: 32, R: 33, S: 34 })[l] ?? l.charCodeAt(0) - 65;
-  const key = await io.chooseOption(
+  const key = await io.chooseListed(
     spellList(
       io,
       Array.from(letters, (l) => spellOption(world, number(l), l, member, io.showsMenus)),
     ),
     'line',
+    'Wizard spell',
   );
   if (!key || world.done) return CANCELLED;
   return number(key);

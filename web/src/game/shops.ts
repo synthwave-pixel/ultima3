@@ -71,7 +71,6 @@ const Msg = {
   NoOfferings: 232,
   NotGoldEnough: 233,
   FareThee: 234,
-  Available: 237,
   NotEnoughRoom: 260,
   GuildPrices: 261,
 } as const;
@@ -233,25 +232,6 @@ async function healer(world: World, io: GameIO, p: PlayerRecord): Promise<void> 
 /** Grey for stock the member at the counter cannot use (still for sale, for someone else). */
 const UNUSABLE = '#808080';
 
-/** Print the weapons or armour price list a few lines at a time. (`WeaponList`, `ArmourList`) */
-async function priceList(world: World, io: GameIO, isWeapon: boolean, last: number): Promise<void> {
-  const names = world.resources.strings.WeaponsArmour;
-  io.printMessage(Msg.Available);
-  const nameBase = isWeapon ? 0 : 16;
-  const priceBase = isWeapon ? 24 : 40;
-  const pageBreaks = isWeapon ? [5, 7, 11, 14] : [4, 6];
-  for (let i = 1; i < last; i++) {
-    let name = names[nameBase + i];
-    if (!name.endsWith('s') && name.length < 7) name += 's';
-    const price = `${names[priceBase + i]}gp`;
-    // Lettered from B as the Buy and Sell menus are (A is hands or skin, never sold): `'A' + weapon` in the original.
-    const label = `${String.fromCharCode(65 + i)}:${name}`;
-    io.print(label + price.padStart(16 - label.length) + '\n');
-    if (pageBreaks.includes(i)) await io.waitKey();
-  }
-  await io.waitKey();
-}
-
 /**
  * Buy or sell weapons or armour. (`Shop` cases 3 and 4)
  *
@@ -296,22 +276,10 @@ async function equipmentShop(world: World, io: GameIO, p: PlayerRecord, isWeapon
   const owned = (): MenuOption[] => wares(false).filter((o) => world.party.gear(isWeapon, o.key.charCodeAt(0) - 65) > 0);
   const nothing: MenuOption = { key: ' ', label: 'Nothing' };
 
+  // The Buy and Sell lists are menus in either input mode (this port's), with the wares and their prices, so the
+  // original's "list (Y/N)?" - a price list that scrolled away before the letter was asked for - is not asked.
   const welcome = isWeapon ? Msg.WeaponsShop : Msg.ArmourShop;
-  if (io.showsMenus) {
-    // The Buy menu lists the wares with their prices, so a menu is not asked whether to list them first.
-    io.print(world.resources.strings.Messages[welcome - 1].replace(/\s*list \(Y\/N\)\?-$/, ''));
-  } else {
-    io.printMessage(welcome);
-    const list = await io.chooseOption(
-      [
-        { key: 'Y', label: 'Yes, list' },
-        { key: 'N', label: 'No' },
-      ],
-      'none',
-    );
-    io.print(list || 'N');
-    if (list === 'Y') await priceList(world, io, isWeapon, last);
-  }
+  io.print(world.resources.strings.Messages[welcome - 1].replace(/\s*list \(Y\/N\)\?-$/, ''));
   io.print(`\n${isWeapon ? 'Readied' : 'Worn'}: ${names[nameBase + p.bytes[inUseBase]]}`);
   io.printMessage(Msg.BuyOrSell);
   const key = await io.chooseOption(
@@ -327,7 +295,7 @@ async function equipmentShop(world: World, io: GameIO, p: PlayerRecord, isWeapon
   for (;;) {
     if (mode === 'B') {
       io.printMessage(Msg.YourInterest);
-      const k = await io.chooseOption([...wares(true), nothing], 'none');
+      const k = await io.chooseListed([...wares(true), nothing], 'none', 'Buy');
       const index = k.charCodeAt(0) - 'A'.charCodeAt(0);
       if (!k || k < 'B' || index >= last) break;
       io.print(k);
@@ -342,6 +310,12 @@ async function equipmentShop(world: World, io: GameIO, p: PlayerRecord, isWeapon
         error(io);
         continue;
       }
+      // Asked before the gold changes hands (this port's): the original took it at the letter. Two lines, for the
+      // message area's 16 columns: "Buy +2 Chain for" is the longest first.
+      io.print(`\nBuy ${names[nameBase + index]} for\n${price}gp? (Y/N)-`);
+      const sure = await yesNo(io);
+      io.print(sure ? 'Y' : 'N');
+      if (!sure) continue;
       world.party.gold -= price;
       world.addGear(isWeapon, index);
       io.printMessage(Msg.HereYouAre);
@@ -364,7 +338,7 @@ async function equipmentShop(world: World, io: GameIO, p: PlayerRecord, isWeapon
       }
     } else {
       io.printMessage(Msg.ForSale);
-      const k = await io.chooseOption([...owned(), nothing], 'none');
+      const k = await io.chooseListed([...owned(), nothing], 'none', 'Sell');
       const index = k.charCodeAt(0) - 'A'.charCodeAt(0);
       if (!k || k < 'B' || index >= last) break;
       io.print(k);
