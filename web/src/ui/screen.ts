@@ -2381,9 +2381,15 @@ export class Screen implements GameIO {
   }
 
   async chooseListed(options: MenuOption[], echo: 'none' | 'key' | 'line', title: string): Promise<string> {
-    const picked = await this.runMenu(title, options, 1);
+    // The letters ("D Sling") are for typing: a controller picks by the cursor, so its menu reads without them, and
+    // the letter chosen is not echoed either (the name follows on the next line).
+    const typed = !this.showsMenus;
+    const shown = typed
+      ? options
+      : options.map((o) => (o.label.startsWith(`${o.key} `) ? { ...o, label: o.label.slice(o.key.length + 1) } : o));
+    const picked = await this.runMenu(title, shown, 1);
     const key = picked < 0 ? '' : options[picked].key;
-    if (echo !== 'none') this.print(key || ' ');
+    if (echo !== 'none') this.print(typed || !key ? key || ' ' : '');
     if (echo === 'line') this.print('\n');
     return key;
   }

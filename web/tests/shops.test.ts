@@ -254,6 +254,22 @@ describe('weighing an armament for a member, on a card over the party panel', ()
     expect(world.party.gear(true, 3)).toBe(1);
   });
 
+  it("echoes no ware's letter on a controller's menus, which show none", async () => {
+    const world = newWorld();
+    member(world, 'F', 1, 1);
+    world.party.gold = 500;
+    world.party.surfaceX = 0;
+    const io = new FakeIO(world.resources);
+    io.showsMenus = true;
+    io.keys = ['B', 'D', 'Y', 'N', Key.Escape]; // buy a sling
+    await shop(world, io, 3, 0);
+    expect(io.output).toMatch(/\?-\nBuy Sling for\n60gp\? \(Y\/N\)-Y/);
+    io.keys = ['S', 'D', Key.Escape]; // and sell it back
+    await shop(world, io, 3, 0);
+    expect(io.output).toMatch(/-\nSling\n/);
+    expect(world.party.gear(true, 3)).toBe(0);
+  });
+
   it("fits the guild's wares and prices whole in a menu window", async () => {
     const world = newWorld();
     const menus: MenuOption[][] = [];

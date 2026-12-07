@@ -309,8 +309,8 @@ opened with a key press. The Apple II commands, one letter each:
 
 A "whom" prompt takes a member number, or Up and Down through the stats
 boxes and Enter. A shop's Buy and Sell lists, Ready's and Wear's, and the
-spell books open as lists in this mode too: type a letter as ever, or
-Up, Down and Enter. The same controls are in the game under Pause > Help.
+spell books open as lists in this mode too: type the letter shown, or
+Up, Down and Enter (in controller mode the lists show only the names). The same controls are in the game under Pause > Help.
 
 ### The Pause menu
 

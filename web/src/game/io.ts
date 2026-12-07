@@ -177,7 +177,8 @@ export interface GameIO {
    * Pick one of a list the player cannot see otherwise (a shop's wares, the
    * bag's weapons, a book of spells): a menu in either input mode, its keys
    * still typed as the original read them. Resolves and echoes as
-   * `chooseOption`; `title` heads the window.
+   * `chooseOption`; `title` heads the window. A controller's menu leaves out
+   * the labels' leading letters ("D Sling" reads "Sling"), and their echo.
    */
   chooseListed(options: MenuOption[], echo: 'none' | 'key' | 'line', title: string): Promise<string>;
   /**

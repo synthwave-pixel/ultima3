@@ -298,7 +298,7 @@ async function equipmentShop(world: World, io: GameIO, p: PlayerRecord, isWeapon
       const k = await io.chooseListed([...wares(true), nothing], 'none', 'Buy');
       const index = k.charCodeAt(0) - 'A'.charCodeAt(0);
       if (!k || k < 'B' || index >= last) break;
-      io.print(k);
+      if (!io.showsMenus) io.print(k); // a controller's menu shows no letters, and the question below names the ware
       const price = priceOf(world, priceBase + index);
       if (price > world.party.gold) {
         io.printMessage(Msg.NoGold);
@@ -341,7 +341,7 @@ async function equipmentShop(world: World, io: GameIO, p: PlayerRecord, isWeapon
       const k = await io.chooseListed([...owned(), nothing], 'none', 'Sell');
       const index = k.charCodeAt(0) - 'A'.charCodeAt(0);
       if (!k || k < 'B' || index >= last) break;
-      io.print(k);
+      io.print(io.showsMenus ? `\n${names[nameBase + index]}` : k); // a controller's menu shows the name, not the letter
       if (world.party.gear(isWeapon, index) < 1) {
         io.printMessage(Msg.DontOwn); // only what is in the bag sells; an item in hand must be unreadied first
         return;
