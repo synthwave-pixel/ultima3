@@ -476,6 +476,17 @@ These apply whatever tile set and sound set are chosen.
   back.
 - Balanced XP, on by default: a kill's experience is shared among the
   living members instead of going all to the killer.
+- Ship help, on unless Classic was chosen. On the Apple II a lost ship
+  (to Lord British's mercy, a new party, the whirlpool) could only be
+  won back from a pirate, about one wandering monster in forty. With ship
+  help, a party standing on the coast with no ship within 16 squares is
+  sent a pirate, out of sight on water it can sail in from, at most one
+  every 150 turns (once someone's maximum hit points pass 150, as for
+  pirates anyway); with Sosaria's creatures at their limit of 32, it
+  takes the place of the one farthest away. The ships on Sosaria, and
+  the one the party is aboard, outlast Lord British's mercy and a new
+  party, and no more than eight lie on Sosaria at once: past that the
+  one farthest from the party is gone.
 - Battery saver, off by default: a minute after the last press the map
   stops animating, until the next press, for a phone or handheld left
   with the game open. Whatever changes still shows.

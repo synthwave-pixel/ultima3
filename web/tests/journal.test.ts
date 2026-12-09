@@ -392,6 +392,19 @@ describe('the journal', () => {
     expect(io.output).toContain('Journal updated');
   });
 
+  it('a ship boarded and since lost is said lost, with the way to another', () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    world.putXYVal(MapValue.Frigate, world.x, world.y);
+    board(world, io);
+    world.party.shape = 0x7e; // Lord British's mercy, say: on foot, no ship anywhere
+    const lost = lineOf(world, 'Equipment', 'Ships');
+    expect(lost.label).toBe('Ships           lost');
+    expect(lost.hint).toContain('Travelers on the coast attract pirates');
+    world.putXYVal(MapValue.Frigate, 10, 10); // one lying anywhere on Sosaria will do
+    expect(lineOf(world, 'Equipment', 'Ships').label).toBe('Ships           done');
+  });
+
   it('the moongates are a mystery till told of or come out of, then counted', () => {
     const world = newWorld();
     expect(labels(world, 'Equipment').at(-1)).toBe('Mystery...');

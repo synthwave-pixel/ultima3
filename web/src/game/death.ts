@@ -11,6 +11,7 @@
 
 import { World } from './world.ts';
 import { Location } from './party.ts';
+import { shipsToKeep } from './pirates.ts';
 import { type GameIO, Sound, Music } from './io.ts';
 
 const Msg = {
@@ -74,11 +75,12 @@ export async function checkAllDead(world: World, io: GameIO): Promise<void> {
   world.party.clearGear(); // the bag is lost too
   world.party.clearSupplies();
   world.combat = null;
+  const ships = shipsToKeep(world); // with ship help, Sosaria is put back with the party's ships on it (pirates.ts)
   world.party.location = Location.Sosaria;
   world.party.shape = 0x7e;
   world.x = world.returnX = world.party.surfaceX = 42;
   world.y = world.returnY = world.party.surfaceY = 20;
-  world.resetSosaria();
+  world.resetSosaria(ships);
   world.timeNegate = 0;
   world.music = Music.Sosaria;
   io.music(Music.Sosaria);

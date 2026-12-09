@@ -11,6 +11,7 @@
  */
 
 import { World } from './world.ts';
+import { pirateDue, sendPirate } from './pirates.ts';
 import { Behaviour } from './monsterTable.ts';
 import { MapValue, Shape } from './tiles.ts';
 import { VIEW_CENTRE, VIEW_SIZE } from './viewport.ts';
@@ -103,7 +104,10 @@ export function getMonsterDirection(world: World, i: number): MonsterStep {
  */
 export function spawnMonster(world: World): void {
   if (!world.onSurface) return;
+  const pirate = pirateDue(world);
   if (world.rng.range(0, 134) < 128) return;
+  // With ship help, a party on the coast with no ship near is sent a pirate in place of this one (pirates.ts).
+  if (pirate && sendPirate(world)) return;
 
   const m = world.monsters;
   const slot = m.freeSlot();

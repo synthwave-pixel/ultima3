@@ -1400,6 +1400,7 @@ export class Screen implements GameIO {
         { key: 'P', label: `Poison kills: ${onOff(w.poisonKills)}` },
         { key: 'V', label: `Starving: ${named(w.starvation)}` },
         { key: 'X', label: `Balanced XP: ${onOff(w.balancedXp)}` },
+        { key: 'H', label: `Ship help: ${onOff(w.shipHelp)}` },
         { key: 'G', label: `Snap targets: ${onOff(w.snapTargets)}` },
         { key: 'R', label: `Timer: ${named(w.timer)}` },
         { key: 'M', label: `Max input: ${INPUT_PACE_LABELS[this.maxInput]}` },
@@ -1419,6 +1420,9 @@ export class Screen implements GameIO {
             break;
           case 'X':
             w.balancedXp = !w.balancedXp;
+            break;
+          case 'H':
+            w.shipHelp = !w.shipHelp;
             break;
           case 'G':
             w.snapTargets = !w.snapTargets;

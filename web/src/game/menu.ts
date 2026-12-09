@@ -15,6 +15,7 @@
 
 import { World } from './world.ts';
 import { Location } from './party.ts';
+import { shipsToKeep } from './pirates.ts';
 import { PlayerOffset, PlayerRecord, ROSTER_SIZE } from './player.ts';
 import { Music, type GameIO, type MenuOption } from './io.ts';
 import { randomName } from './names.ts';
@@ -317,7 +318,7 @@ async function importGameFrom(io: GameIO, t: Transfer): Promise<void> {
  * rules: poison stopping at one hit point, starvation at half, experience
  * shared, the turn timer slow. Classic sets the Apple II's: poison and
  * starvation to the death, the killer taking all the experience, the
- * timer fast. Story is Modern with no starvation and no timer. All can be
+ * timer fast, and no ship help (pirates.ts). Story is Modern with no starvation and no timer. All can be
  * changed later in Settings. Returns false if the player backs out.
  */
 export async function chooseRules(world: World, io: GameIO): Promise<boolean> {
@@ -334,6 +335,7 @@ export async function chooseRules(world: World, io: GameIO): Promise<boolean> {
   world.starvation = key === 'C' ? 'classic' : key === 'M' ? 'mild' : 'none';
   world.balancedXp = key !== 'C';
   world.timer = key === 'C' ? 'fast' : key === 'M' ? 'slow' : 'off';
+  world.shipHelp = key !== 'C';
   world.onRulesChange?.();
   world.party.rulesPending = false;
   return true;
@@ -804,6 +806,7 @@ export async function formParty(world: World, io: GameIO): Promise<void> {
     else if (chosen.length < 4) chosen.push(slot);
   }
 
+  const ships = shipsToKeep(world); // with ship help, the new party finds the old one's ships (pirates.ts)
   world.party.bytes.fill(0);
   world.party.size = chosen.length;
   chosen.forEach((slot, i) => {
@@ -821,7 +824,7 @@ export async function formParty(world: World, io: GameIO): Promise<void> {
   world.party.surfaceY = 20;
   world.x = world.returnX = 42;
   world.y = world.returnY = 20;
-  world.resetSosaria();
+  world.resetSosaria(ships);
   world.moonPhase = [4, 4];
   world.moonTimer = [12, 4];
   await notice(io, mm(world, MM.Formed));

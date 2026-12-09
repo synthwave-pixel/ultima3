@@ -106,6 +106,7 @@ export const TIPS: Tip[] = [
     topic: 'Ships and horses',
     text: [
       'No one sells ships.',
+      'Travelers on the coast attract pirates.',
       'Attack a pirate ship from the shore!',
       'Board the frigate they leave.',
       'Horse dealers sell a horse for each member, 200 gold a head.',

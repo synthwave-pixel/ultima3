@@ -20,6 +20,7 @@ import { noteSnapTarget, snapTarget, stepSnapTarget } from './snap.ts';
 import { shoot, showBall, damageMonster } from './combat.ts';
 import { getChest, incapacitated, chestHere } from './actions.ts';
 import { mostHurt, poisoned, fallen, ashes, bestCaster } from './whom.ts';
+import { limitShips } from './pirates.ts';
 
 const Msg = {
   CastByWhom: 119,
@@ -776,6 +777,7 @@ async function spellEffect(world: World, io: GameIO, member: number, spell: numb
       if (destX < 0) return failed(io);
       await flashriek(io, spell, member);
       world.putXYVal(MapValue.Frigate, destX, destY);
+      if (world.onSurface) limitShips(world);
       return;
     }
     default:

@@ -61,6 +61,8 @@ interface Prefs {
   poisonKills: boolean;
   starvation: Starvation;
   balancedXp: boolean;
+  /** Ship help (pirates.ts): on unless Classic was chosen. */
+  shipHelp: boolean;
   /** Snap targets (snap.ts): on unless turned off; and the fights' tips given (snap.ts COMBAT_TIPS). */
   snapTargets: boolean;
   tips: string[];
@@ -93,6 +95,7 @@ const DEFAULT_PREFS: Prefs = {
   poisonKills: false,
   starvation: 'mild',
   balancedXp: true,
+  shipHelp: true,
   snapTargets: true,
   tips: [],
   timer: 'fast',
@@ -128,6 +131,8 @@ function loadPrefs(): Prefs {
     if (!MAP_MODES.includes(prefs.dungeonMap)) prefs.dungeonMap = 'off';
     if (!STARVATION_MODES.includes(prefs.starvation)) prefs.starvation = 'mild';
     if (!TIMER_MODES.includes(prefs.timer)) prefs.timer = 'fast';
+    // Ship help came after the rules: a player who had chosen Classic's starvation keeps the Apple II's ships.
+    if (typeof prefs.shipHelp !== 'boolean') prefs.shipHelp = prefs.starvation !== 'classic';
     if (!SOUND_SETS.includes(prefs.soundSet)) prefs.soundSet = 'Standard';
     prefs.effectsLevel = validLevel(prefs.effectsLevel);
     prefs.musicLevel = validLevel(prefs.musicLevel);
@@ -258,6 +263,7 @@ async function start(): Promise<void> {
   world.poisonKills = prefs.poisonKills;
   world.starvation = prefs.starvation;
   world.balancedXp = prefs.balancedXp;
+  world.shipHelp = prefs.shipHelp;
   world.snapTargets = prefs.snapTargets !== false;
   world.tipsShown = new Set(Array.isArray(prefs.tips) ? prefs.tips.filter((t) => typeof t === 'string') : []);
   world.timer = prefs.timer;
@@ -329,6 +335,7 @@ async function start(): Promise<void> {
       poisonKills: world.poisonKills,
       starvation: world.starvation,
       balancedXp: world.balancedXp,
+      shipHelp: world.shipHelp,
       snapTargets: world.snapTargets,
       tips: [...world.tipsShown],
       timer: world.timer,

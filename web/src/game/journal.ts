@@ -40,6 +40,7 @@ import type { Card, GameIO } from './io.ts';
 import { cardWrap } from './cards.ts';
 import { beenIn, shrines } from './worldMap.ts';
 import { speech } from './talk.ts';
+import { hasShip } from './pirates.ts';
 
 export interface JournalState {
   lordBritish: boolean;
@@ -752,16 +753,36 @@ function equipment(world: World): { lines: JournalLine[]; done: number } {
       'Found, in Dawn: +2 chain and +2 plate. Ordinary shops stop at plate.',
       DAWN_SHOPS,
     ),
-    line(
-      'Ships',
-      j.ship,
-      'Acquire a ship...',
-      'Boarded. A ship reaches the isles, and through the whirlpool, Ambrosia.',
-      'No one sells ships. Attack a pirate ship from the shore, then board (B) the frigate it leaves.',
-    ),
+    ships(world, line),
     moongates,
   ];
   return { lines, done };
+}
+
+const SHIPS_HINT =
+  'No one sells ships. Travelers on the coast attract pirates: attack one from the shore, then board (B) the frigate it leaves.';
+
+/**
+ * The Ships line: to get one, never yet boarded; done, with one to hand (aboard, or lying on Sosaria); lost, once
+ * boarded and none left, the way to another said again.
+ */
+function ships(
+  world: World,
+  line: (name: string, found: boolean, before: string, after: string, hint: string) => JournalLine,
+): JournalLine {
+  const got = line(
+    'Ships',
+    world.journal.ship,
+    'Acquire a ship...',
+    'Boarded. A ship reaches the isles, and through the whirlpool, Ambrosia.',
+    SHIPS_HINT,
+  );
+  if (!world.journal.ship || hasShip(world)) return got;
+  return {
+    ...got,
+    label: row('Ships', 'lost'),
+    about: 'Lost. A ship reaches the isles, and through the whirlpool, Ambrosia: take another from pirates.',
+  };
 }
 
 /**

@@ -23,6 +23,7 @@ import { cast, quickCast, repelCast } from './spells.ts';
 import { QUICK_CAST_KEY, REPEL_KEY } from './context.ts';
 import { negateTime, readyWeapon, stats, volume, addExperience } from './actions.ts';
 import { BASERES } from '../data/resources.ts';
+import { limitShips } from './pirates.ts';
 import { checkAllDead } from './death.ts';
 import { VIEW_SIZE } from './viewport.ts';
 import { autoCombatKeys } from './autocombat.ts';
@@ -307,7 +308,10 @@ export async function attackMonster(world: World, io: GameIO, index: number): Pr
   const shape = m.type(index) >> 1;
   const variant = m.variant(index);
   m.clear(index);
-  if (shape === 0x1e && world.party.shape !== 0x16) world.putXYVal(MapValue.Frigate, x, y);
+  if (shape === 0x1e && world.party.shape !== 0x16) {
+    world.putXYVal(MapValue.Frigate, x, y);
+    limitShips(world);
+  }
   io.redrawMap();
   await combat(world, io, shape, variant);
 }

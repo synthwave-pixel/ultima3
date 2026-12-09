@@ -446,10 +446,17 @@ export class World {
     this.current = this.surface;
   }
 
-  /** Restore Sosaria to its pristine state (new game, or after resurrection). Mirrors `ResetSosaria()`. */
-  resetSosaria(): void {
+  /**
+   * Restore Sosaria to its pristine state (new game, or after resurrection). Mirrors `ResetSosaria()`. `ships`
+   * (pirates.ts shipsToKeep, with ship help) are put back on it where they lay, on water no creature holds.
+   */
+  resetSosaria(ships: { x: number; y: number }[] = []): void {
     this.surface = this.loadMapState(MapId.Sosaria);
     if (this.party.location === Location.Sosaria) this.current = this.surface;
+    const { tiles, size, monsters } = this.surface;
+    for (const { x, y } of ships) {
+      if (tiles[y * size + x] === MapValue.Water && monsters.at(x, y) < 0) tiles[y * size + x] = MapValue.Frigate;
+    }
   }
 
   /** Resource ID for the location table entry, mirroring `Enter()`: entries above 18 are Ambrosia's. */
@@ -812,6 +819,14 @@ export class World {
     this.diagonalMoves = on;
     blockExodusApproach(this.surface, on);
   }
+  /**
+   * Ship help (pirates.ts; on unless Classic was chosen): a party on the coast with no ship near draws a pirate, the
+   * ships on Sosaria outlast its reset, and no more than eight lie on it.
+   */
+  shipHelp = true;
+  /** Turns on Sosaria before another pirate is sent (pirates.ts). */
+  pirateWait = 0;
+
   /** Called when the game itself turns auto-combat off, so the page can show it. */
   onAutoCombatChange: (() => void) | null = null;
   /** Called when a one-time tip has been given (Snap targets'), to remember it. */
