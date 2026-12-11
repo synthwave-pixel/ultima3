@@ -91,7 +91,29 @@ const PHRASES = [
 const KEEP = new Set([
   ...['STR', 'DEX', 'INT', 'WIS', 'EXP', 'HP', 'MP', 'XP', 'CMD', 'DNG', 'POWD', 'TRCH', 'OK'],
   // Numerals, the machines and their screens, the port's own abbreviations (the tile sets' names, its settings).
-  ...['II', 'III', 'IV', 'PC', 'VGA', 'MCGA', 'EGA', 'CGA', 'CRT', 'TV', 'NES', 'LB', 'LCB', 'FX', 'UI', 'WASD', 'JSON'],
+  ...[
+    'II',
+    'III',
+    'IV',
+    'PC',
+    'VGA',
+    'MCGA',
+    'EGA',
+    'CGA',
+    'CRT',
+    'TV',
+    'NES',
+    'LB',
+    'RB',
+    'LCB',
+    'FX',
+    'UI',
+    'WASD',
+    'JSON',
+    'QWERTY',
+    'AZERTY',
+    'ZQSD',
+  ],
 ]);
 
 /** A text with any of these in it is a shout or a banner, kept in capitals whole. */
