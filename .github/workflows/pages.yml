@@ -51,7 +51,7 @@ jobs:
       - timeout-minutes: 20
         uses: ./.github/actions/apt-install
         with:
-          packages: flatpak ostree
+          packages: flatpak libjson-glib-1.0-0 ostree
       - run: bash desktop/flatpak-repo.sh "$GITHUB_WORKSPACE/web/dist/flatpak"
         working-directory: ${{ github.workspace }}
         env:

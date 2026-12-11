@@ -112,8 +112,10 @@ jobs:
         timeout-minutes: 20
         uses: ./.github/actions/apt-install
         with:
+          # libjson-glib named: flatpak needs it, and a cache made on an image that already had it went without it,
+          # which no apt -f could mend (the Ultima V port's 2026-12-01 Linux build).
           packages: >-
-            flatpak flatpak-builder elfutils binutils git patch unzip xz-utils zstd
+            flatpak libjson-glib-1.0-0 flatpak-builder elfutils binutils git patch unzip xz-utils zstd
             desktop-file-utils gtk-update-icon-cache hicolor-icon-theme shared-mime-info
       - if: matrix.target == 'linux'
         run: |
@@ -255,7 +257,7 @@ jobs:
       - timeout-minutes: 20
         uses: ./.github/actions/apt-install
         with:
-          packages: flatpak ostree
+          packages: flatpak libjson-glib-1.0-0 ostree
       - run: bash desktop/flatpak-repo.sh "$GITHUB_WORKSPACE/web/dist/flatpak" "$(ls "$GITHUB_WORKSPACE"/linux/*.flatpak | head -1)"
         working-directory: ${{ github.workspace }}
         env:
