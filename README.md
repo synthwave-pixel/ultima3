@@ -791,6 +791,33 @@ Every release, with the desktop and Android downloads, is on the
 web version is updated with each release, so it runs the same game as the
 apps.
 
+### v1.0.93, December 11, 2026
+
+- Quick fights, a new Gameplay setting (off by default): a wandering
+  monster met on Sosaria on foot or horseback, or in a dungeon's
+  corridors, is fought at once by auto combat, and the result kept only if
+  every foe falls and no member falls, is newly poisoned or drops below a
+  quarter of their hit points; otherwise the fight goes to the field as
+  ever. Never the Attack command, towns, castles, the sea or pirates.
+- Saves keep the game's own settings, and resuming a save takes them up.
+- The command menu counts what is left: Ignite torch, Peer at gem, Negate
+  time and Unlock door, e.g. "Peer at gem (3)".
+- "Who?" is asked only where the answer could change something.
+- Fights: under Modern and Story, a blocked step asks the same member
+  again.
+- Ship help: pirates are drawn to a party on the coast with no ship, and
+  ships are kept through Sosaria's reset.
+- Keyboard mode shows the shop's wares, the bag and the spell books as
+  lists, and asks before buying.
+- Controller mode: lists show names without their typed letters; a key or
+  a tap stops a frozen pad's way, and a pad lost is said (thanks to
+  tuono21).
+- AZERTY keyboards: the pad's stand-in keys, [ and ] too, are read by
+  where they sit, so ZQSD walks; a Keyboard setting has Help name the keys
+  as printed.
+- Remastered: shores wander through grass and woods, and lava's edge is
+  ragged and crusted.
+
 ### v1.0.92, November 26, 2026
 
 - A browser that can't run the game says so instead of showing only the
