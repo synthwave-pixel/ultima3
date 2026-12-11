@@ -62,26 +62,27 @@ env:
   PUBLISH: ${{ github.event_name == 'push' || inputs.kind == 'release' || inputs.kind == 'prerelease' }}
 
 jobs:
-  # The checks main gets (ci.yml), first: nothing is built from a commit that fails them.
+  # The checks main gets (ci.yml): nothing is published from a commit that fails them. The desktop builds don't wait
+  # for them, so the Mac build, whose runners are the scarcest, queues as soon as the run starts.
   checks:
     uses: ./.github/workflows/ci.yml
 
   build:
     if: ${{ !inputs.android_only }}
-    needs: checks
     strategy:
       fail-fast: false
       matrix:
+        # The Mac first: its runners are the ones that run short, so it asks for one before the others do.
         include:
-          - os: ubuntu-latest
-            target: linux
-            args: --linux AppImage flatpak
-          - os: windows-latest
-            target: win
-            args: --win
           - os: macos-latest
             target: mac
             args: --mac
+          - os: windows-latest
+            target: win
+            args: --win
+          - os: ubuntu-latest
+            target: linux
+            args: --linux AppImage flatpak
     runs-on: ${{ matrix.os }}
     # A build takes under ten minutes; anything near this is a runner stuck, better failed than left waiting.
     timeout-minutes: 45
@@ -270,14 +271,14 @@ jobs:
           path: web/dist
 
   # A push to the release branch, or a manual run of kind release or prerelease, publishes one release with every file
-  # once all four builds (and, for a release, the site) exist; the tag lands on this commit. Dev builds stop at their
-  # artifacts. A pre-release has no site, so a skipped one is no reason to stop.
+  # once the checks pass and all four builds (and, for a release, the site) exist; the tag lands on this commit. Dev
+  # builds stop at their artifacts. A pre-release has no site, so a skipped one is no reason to stop.
   release:
     if: >-
-      ${{ !cancelled() && needs.build.result == 'success' && needs.android.result == 'success'
-      && (needs.site.result == 'success' || needs.site.result == 'skipped')
+      ${{ !cancelled() && needs.checks.result == 'success' && needs.build.result == 'success'
+      && needs.android.result == 'success' && (needs.site.result == 'success' || needs.site.result == 'skipped')
       && (github.event_name == 'push' || inputs.kind == 'release' || inputs.kind == 'prerelease') }}
-    needs: [build, android, site]
+    needs: [checks, build, android, site]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
