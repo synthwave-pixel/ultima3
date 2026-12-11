@@ -134,7 +134,9 @@ describe('every spell, everywhere', () => {
   it("gives back Fal Divi's mana with the cleric spell's when that spell is backed out of", async () => {
     const world = setUp('fight');
     const io = new ScriptIO(world, 'answer');
-    // The cleric's Heal, its whom backed out of.
+    // The cleric's Heal, its whom backed out of (two hurt, so whom is asked).
+    world.member(1).hitPoints = world.member(1).maxHitPoints - 20;
+    world.member(2).hitPoints = world.member(2).maxHitPoints - 20;
     io.chooseOption = async (options) => options.find((o) => o.key === 'C')!.key;
     io.chooseMember = async () => 0;
     await processMagic(world, io, 0, FAL_DIVI);

@@ -19,7 +19,7 @@ import { getDirection, cancelled, moveDelta, moveForKey, stepMessage } from './c
 import { noteSnapTarget, snapTarget, stepSnapTarget } from './snap.ts';
 import { shoot, showBall, damageMonster } from './combat.ts';
 import { getChest, incapacitated, chestHere } from './actions.ts';
-import { mostHurt, poisoned, fallen, ashes, bestCaster } from './whom.ts';
+import { mostHurt, poisoned, fallen, ashes, bestCaster, whoFor, caster, withStatus, hurt } from './whom.ts';
 import { limitShips } from './pirates.ts';
 
 const Msg = {
@@ -61,7 +61,7 @@ const NOT_A_MAGE = -1;
 export async function cast(world: World, io: GameIO, member?: number): Promise<boolean> {
   if (member === undefined) {
     io.printMessage(Msg.CastByWhom);
-    const n = await io.chooseMember(undefined, bestCaster(world));
+    const n = await whoFor(world, io, caster(world), bestCaster(world));
     if (n === 0) cancelled(world, io);
     if (n < 1 || n > 4) return false;
     member = n - 1;
@@ -656,7 +656,7 @@ async function spellEffect(world: World, io: GameIO, member: number, spell: numb
     case 23: {
       // Alcort: cure poison
       io.printMessage(Msg.CureWhom);
-      const n = await io.chooseMember(undefined, poisoned(world), true);
+      const n = await whoFor(world, io, withStatus(world, 'P'), poisoned(world), true);
       if (n === 0) return refund(world, io, member, spell);
       if (n < 1 || n > 4) return failed(io);
       await io.flashMember(n - 1);
@@ -686,7 +686,7 @@ async function spellEffect(world: World, io: GameIO, member: number, spell: numb
       // Surmandum: resurrect
       if (inCombat) return failed(io);
       io.printMessage(Msg.ResurrectWhom);
-      const n = await io.chooseMember(undefined, fallen(world), true);
+      const n = await whoFor(world, io, withStatus(world, 'D'), fallen(world), true);
       if (n === 0) return refund(world, io, member, spell);
       if (n < 1 || n > 4) return failed(io);
       await io.flashMember(n - 1);
@@ -704,7 +704,7 @@ async function spellEffect(world: World, io: GameIO, member: number, spell: numb
       // Anju Sermani: recall from ashes, at the cost of 5 wisdom
       if (inCombat) return failed(io);
       io.printMessage(Msg.RecallWhom);
-      const n = await io.chooseMember(undefined, ashes(world), true);
+      const n = await whoFor(world, io, withStatus(world, 'A'), ashes(world), true);
       if (n === 0) return refund(world, io, member, spell);
       if (n < 1 || n > 4) return failed(io);
       await io.flashMember(n - 1);
@@ -874,7 +874,7 @@ async function necorp(world: World, io: GameIO, spell: number): Promise<void> {
 /** Mirrors `Heal()`: ask whom, then heal them. */
 async function heal(world: World, io: GameIO, caster: number, spell: number, amount: number): Promise<void> {
   io.printMessage(Msg.HealWhom);
-  const n = await io.chooseMember(undefined, mostHurt(world), true);
+  const n = await whoFor(world, io, hurt(world), mostHurt(world), true);
   if (n === 0) return refund(world, io, caster, spell);
   if (n < 1 || n > 4) return failed(io);
   await healMember(world, io, spell, amount, n - 1);

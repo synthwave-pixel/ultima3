@@ -9,6 +9,7 @@
 
 import type { World } from './world.ts';
 import type { PlayerRecord } from './player.ts';
+import type { GameIO } from './io.ts';
 
 /** A member's class, by its place in the career table. */
 function classIndex(world: World, p: PlayerRecord): number {
@@ -105,3 +106,27 @@ export function bestCaster(world: World): number | undefined {
     (m) => world.member(m).mana,
   );
 }
+
+/**
+ * "Who?", asked only where the answer could change something (after the Ultima IV and V ports): where exactly one
+ * member `fits` - the only caster, the only one poisoned, dead or hurt, the only one alive to open a chest - that
+ * member answers at once, echoed as a typed digit would be. Otherwise the prompt, started on `preferred`. Returns the
+ * member's number, 1-4, or 0 for cancelled, as `chooseMember`.
+ */
+export async function whoFor(world: World, io: GameIO, fits: (m: number) => boolean, preferred?: number, spell = false): Promise<number> {
+  const fitting = [0, 1, 2, 3].filter((m) => world.party.memberSlot(m) >= 0 && fits(m));
+  if (fitting.length === 1) {
+    io.print(`${fitting[0] + 1}\n`);
+    return fitting[0] + 1;
+  }
+  return io.chooseMember(undefined, preferred, spell);
+}
+
+/** Alive, for whoFor. */
+export const living = (world: World) => (m: number) => world.memberAlive(m);
+/** Of a status, for whoFor: 'P' poisoned, 'D' dead, 'A' ashes. */
+export const withStatus = (world: World, status: string) => (m: number) => world.member(m).status === status;
+/** Alive and missing hit points, for whoFor. */
+export const hurt = (world: World) => (m: number) => world.memberAlive(m) && world.member(m).hitPoints < world.member(m).maxHitPoints;
+/** Alive and able to cast, for whoFor. */
+export const caster = (world: World) => (m: number) => world.memberAlive(m) && hasMagic(world, world.member(m));

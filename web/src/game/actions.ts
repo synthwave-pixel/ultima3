@@ -15,7 +15,7 @@ import { type GameIO, Key, Sound, deathSound, type MenuOption } from './io.ts';
 import { PlayerRecord } from './player.ts';
 import { cancelled } from './commands.ts';
 import { gearCard } from './cards.ts';
-import { knack, nimblestMember } from './whom.ts';
+import { knack, living, nimblestMember, whoFor } from './whom.ts';
 
 const Msg = {
   GetChest: 40,
@@ -153,7 +153,7 @@ export async function getChest(world: World, io: GameIO, member: number, how: 'c
   if (how === 'command') {
     world.chestTrapsArmed = true;
     io.printMessage(Msg.GetChest);
-    const n = await io.chooseMember(undefined, nimblestMember(world));
+    const n = await whoFor(world, io, living(world), nimblestMember(world));
     if (n === 0) return cancelled(world, io);
     if (n < 1 || n > 4) {
       io.printMessage(Msg.NoSuchPlayer);

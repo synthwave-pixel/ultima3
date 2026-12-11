@@ -527,6 +527,10 @@ These apply whatever tile set and sound set are chosen.
   is talked to, a counter opens the shop, a locked door asks for a key, a
   monster is attacked.
 - Transact asks the direction first and "who" only when it matters.
+  Nor is "who" asked where only one member could be meant: the only
+  caster for Cast, the only one hurt, poisoned, dead or in ashes for a
+  heal or a cure, the only one alive to open or steal a chest. The answer
+  is shown as if typed.
 - Backing out of a command with B or Escape, at a direction, a "who" or a
   list, says "Cancelled." and spends no turn, where the Apple II spent it.
   A spell backed out of at its own prompt gets its mana back, and Ztats in
