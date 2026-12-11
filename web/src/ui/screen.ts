@@ -491,6 +491,8 @@ export class Screen implements GameIO {
     // menu would otherwise pass turn after turn. Held directions still repeat, for walking.
     const buttons: string[] = [Key.A, Key.B, Key.X, Key.Y, Key.Pause, Key.Escape];
     keyboard.dropRepeat = (key) => buttons.includes(this.inputMode === 'controller' ? controllerKeyFor(key) : key);
+    // In Controller input the pad's stand-in keys are read by their place, so any keyboard layout has W A S D's cluster.
+    keyboard.byPlace = () => this.inputMode === 'controller';
     this.gamepads = new GamepadReader(
       keyboard,
       () => {

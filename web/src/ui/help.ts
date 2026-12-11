@@ -166,7 +166,7 @@ const CONTROLLER_PAGES: HelpPage[] = [
       '  a fight',
       'LB/RB: next foe',
       'View or Menu: pause',
-      'Keys for the pad:',
+      'Pad keys, US places:',
       'WASD/arrows: d-pad',
       'Enter or Z: A',
       'X or B: B',

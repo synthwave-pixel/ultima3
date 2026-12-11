@@ -267,7 +267,9 @@ go in turn, a diagonal of steps, as two arrow keys held do.
 
 On a keyboard the stand-ins are WASD or the arrows for the d-pad, Enter or
 Z for A, X or B for B, C for X, V or Y for Y, [ and ] for LB and RB, and
-Escape pauses.
+Escape pauses. The letters are read by where the keys sit, not what they
+print, so on a French AZERTY keyboard Z Q S D walk, and the buttons are the
+keys in the same places.
 
 With Snap targets on (Gameplay; on to begin with), the foe a member's
 attack would strike without aiming is marked at their turn: the one next

@@ -189,3 +189,28 @@ describe('a held key', () => {
     keyboard.letGo('touch');
   });
 });
+
+describe('the pad stand-ins by place', () => {
+  const press = (target: EventTarget, key: string, code: string) =>
+    target.dispatchEvent(Object.assign(new Event('keydown'), { key, code, repeat: false, preventDefault() {} }));
+
+  it("read an AZERTY keyboard's Z Q S D as W A S D in Controller input, and leave typing alone otherwise", async () => {
+    const target = new EventTarget();
+    const keyboard = new Keyboard(target, () => 0);
+    let controller = true;
+    keyboard.byPlace = () => controller;
+    press(target, 'z', 'KeyW'); // AZERTY: Z where a US keyboard has W
+    press(target, 'q', 'KeyA');
+    press(target, 'w', 'KeyZ');
+    press(target, 'm', 'Semicolon'); // not a stand-in: as typed
+    expect([await keyboard.nextKey(), await keyboard.nextKey(), await keyboard.nextKey(), await keyboard.nextKey()]).toEqual([
+      'w',
+      'a',
+      'z',
+      'm',
+    ]);
+    controller = false; // Keyboard input: the letters as typed, for the commands
+    press(target, 'z', 'KeyW');
+    expect(await keyboard.nextKey()).toBe('z');
+  });
+});

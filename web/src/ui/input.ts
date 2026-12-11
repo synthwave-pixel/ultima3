@@ -181,11 +181,18 @@ export class Keyboard {
     return now - this.pausedFor - (this.paused ? now - this.pausedAt : 0);
   }
 
+  /**
+   * Whether the pad's stand-in keys are read by their place (KeyboardEvent.code) rather than what they type: set by the
+   * screen for Controller input, where W A S D and the buttons beside them are a cluster under the left hand.
+   */
+  byPlace: (() => boolean) | null = null;
+
   private onKeyDown(e: KeyboardEvent): void {
     // Leave browser shortcuts alone.
     if (e.metaKey || e.ctrlKey || e.altKey) return;
-    const key = translate(e);
+    let key = translate(e);
     if (key === null) return;
+    if (key.length === 1 && this.byPlace?.()) key = placedKey(e.code) ?? key;
     e.preventDefault();
     // The system's repeats are not presses: a held key repeats at the game's pace instead (`hold`); they only say the
     // key is still down.
@@ -311,6 +318,30 @@ export class Keyboard {
 }
 
 /** Convert a DOM key event to a game key, or null if the game does not use it. */
+/**
+ * The pad's stand-in keys by their place (KeyboardEvent.code, named for what a US keyboard types there), each the
+ * letter it types on a US keyboard, which the controller's mapping (menus.ts controllerKeyFor) was written for. So a
+ * French AZERTY keyboard walks with Z Q S D, where its W A S D sit (after the Ultima V port, its issue #98), and a German
+ * QWERTZ's Y and Z keep their places.
+ */
+const PAD_PLACES: Readonly<Record<string, string>> = {
+  KeyW: 'w',
+  KeyA: 'a',
+  KeyS: 's',
+  KeyD: 'd',
+  KeyZ: 'z',
+  KeyX: 'x',
+  KeyB: 'b',
+  KeyC: 'c',
+  KeyV: 'v',
+  KeyY: 'y',
+};
+
+/** The US letter at a pad stand-in's place, or undefined for a key that is none of them. */
+export function placedKey(code: string): string | undefined {
+  return PAD_PLACES[code];
+}
+
 export function translate(e: KeyboardEvent): string | null {
   switch (e.key) {
     case 'ArrowLeft':
