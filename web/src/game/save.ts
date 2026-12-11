@@ -71,11 +71,12 @@ export interface SavedSettings {
   snapTargets: boolean;
   timer: Timer;
   autoCombat: boolean;
+  quickFights: boolean;
 }
 
 function savedSettings(world: World): SavedSettings {
-  const { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat } = world;
-  return { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat };
+  const { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat, quickFights } = world;
+  return { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat, quickFights };
 }
 
 /** Take up a save's settings, each only where it is one the game knows; says so (onRulesChange) where any changed. */
@@ -85,7 +86,7 @@ function takeSettings(world: World, s: Partial<SavedSettings> | undefined): void
   if (RULES.includes(s.rules as Rules)) world.rules = s.rules as Rules;
   if (STARVATION_MODES.includes(s.starvation as Starvation)) world.starvation = s.starvation as Starvation;
   if (TIMER_MODES.includes(s.timer as Timer)) world.timer = s.timer as Timer;
-  for (const flag of ['poisonKills', 'balancedXp', 'shipHelp', 'snapTargets', 'autoCombat'] as const) {
+  for (const flag of ['poisonKills', 'balancedXp', 'shipHelp', 'snapTargets', 'autoCombat', 'quickFights'] as const) {
     if (typeof s[flag] === 'boolean') world[flag] = s[flag];
   }
   if (JSON.stringify(savedSettings(world)) !== before) world.onRulesChange?.();

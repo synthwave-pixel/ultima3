@@ -66,6 +66,8 @@ interface Prefs {
   rules: Rules;
   /** Ship help (pirates.ts): on unless Classic was chosen. */
   shipHelp: boolean;
+  /** Quick fights (quickFights.ts): off unless chosen. */
+  quickFights: boolean;
   /** Snap targets (snap.ts): on unless turned off; and the fights' tips given (snap.ts COMBAT_TIPS). */
   snapTargets: boolean;
   tips: string[];
@@ -102,6 +104,7 @@ const DEFAULT_PREFS: Prefs = {
   balancedXp: true,
   rules: 'modern',
   shipHelp: true,
+  quickFights: false,
   snapTargets: true,
   tips: [],
   timer: 'fast',
@@ -140,6 +143,7 @@ function loadPrefs(): Prefs {
     if (!STARVATION_MODES.includes(prefs.starvation)) prefs.starvation = 'mild';
     if (!TIMER_MODES.includes(prefs.timer)) prefs.timer = 'fast';
     // Ship help came after the rules: a player who had chosen Classic's starvation keeps the Apple II's ships.
+    if (typeof prefs.quickFights !== 'boolean') prefs.quickFights = false;
     if (typeof prefs.shipHelp !== 'boolean') prefs.shipHelp = prefs.starvation !== 'classic';
     // The rules' name came later still: read from the starvation they set, as near as can be.
     if (!RULES.includes(prefs.rules))
@@ -275,6 +279,7 @@ async function start(): Promise<void> {
   world.starvation = prefs.starvation;
   world.balancedXp = prefs.balancedXp;
   world.shipHelp = prefs.shipHelp;
+  world.quickFights = prefs.quickFights;
   world.rules = prefs.rules;
   world.snapTargets = prefs.snapTargets !== false;
   world.tipsShown = new Set(Array.isArray(prefs.tips) ? prefs.tips.filter((t) => typeof t === 'string') : []);
@@ -353,6 +358,7 @@ async function start(): Promise<void> {
       balancedXp: world.balancedXp,
       rules: world.rules,
       shipHelp: world.shipHelp,
+      quickFights: world.quickFights,
       snapTargets: world.snapTargets,
       tips: [...world.tipsShown],
       timer: world.timer,

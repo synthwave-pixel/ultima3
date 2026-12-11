@@ -329,8 +329,8 @@ away.
 The menu holds the settings: auto combat, Visuals (the tile set,
 scanlines, Smooth motion and the font: the look's own, Sixtyfour,
 Legible, Dyslexic or DOS), Gameplay (the input mode, poison kills,
-starvation, balanced XP, the turn timer, Max input, Battery saver and
-Keyboard), Audio (Sound FX, Standard,
+starvation, balanced XP, ship help, quick fights, the turn timer, Max
+input, Battery saver and Keyboard), Audio (Sound FX, Standard,
 Lairware or Off, and the FX level, music and the Music level), Tips (how
 the game works, for a new player, without the quest's answers), Help,
 Cheats, and Quit and save where the game allows it, on the surface and
@@ -495,9 +495,20 @@ These apply whatever tile set and sound set are chosen.
   the one the party is aboard, outlast Lord British's mercy and a new
   party, and no more than eight lie on Sosaria at once: past that the
   one farthest from the party is gone.
+- Quick fights, off by default (after the Ultima IV and V ports): a
+  monster that comes at the party, or that the party walks into, on
+  Sosaria on foot or horseback, or a chance meeting in a dungeon's
+  corridor, is fought at once, unseen, by auto combat. The result is kept
+  only if every foe falls and no member falls, is newly poisoned, or is
+  brought below a quarter of their hit points; otherwise the fight
+  happens on the field as ever, as though nothing had been tried. A kept
+  fight is heard, flashes on the monster's square, and the message area
+  says what was fought and the experience. Never the Attack command, a
+  town or castle, at sea, or pirates. Lord British mentions it as he
+  raises a level, while it is off.
 - A game keeps its own settings with its save: the rules chosen, poison,
-  starvation, the timer, Balanced XP, Ship help, Snap targets and auto
-  combat. Resuming or importing the game takes them up, so a Classic game
+  starvation, the timer, Balanced XP, Ship help, Quick fights, Snap
+  targets and auto combat. Resuming or importing the game takes them up, so a Classic game
   stays Classic on another device; "Try again from last save" keeps any
   changed since. Input, Max input, Battery saver, Keyboard, audio and the look stay
   as each device has them.

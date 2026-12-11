@@ -9,6 +9,7 @@
  * `SafeExodus()` from UltimaMisc.c.
  */
 
+import { wrapWords } from './updateOffer.ts';
 import { levelUpDue } from './player.ts';
 import { World } from './world.ts';
 import type { PlayerRecord } from './player.ts';
@@ -213,7 +214,12 @@ async function lordBritishSpeaks(world: World, io: GameIO, p: PlayerRecord): Pro
   io.sound(Sound.LBLevelRise);
   await io.flashTiles();
   io.updateStats();
+  // A party grown stronger may not want every small fight on the field (after the Ultima IV and V ports).
+  if (!world.quickFights) io.print(`\n${wrapWords(QUICK_FIGHTS_TIP, 16).join('\n')}\n`);
 }
+
+/** Said as Lord British raises a level with Quick fights off: where they are. */
+export const QUICK_FIGHTS_TIP = 'Quick fights, in Gameplay, play out small fights at once.';
 
 // ---------------------------------------------------------------------------
 // Attack, Fire
@@ -227,11 +233,11 @@ export async function attack(world: World, io: GameIO): Promise<void> {
   await attackToward(world, io, dir.dx, dir.dy);
 }
 
-/** Attack whatever is one step (dx, dy) from the party. */
-export async function attackToward(world: World, io: GameIO, dx: number, dy: number): Promise<void> {
+/** Attack whatever is one step (dx, dy) from the party; `quick`, walked into, which may be a quick fight. */
+export async function attackToward(world: World, io: GameIO, dx: number, dy: number, quick = false): Promise<void> {
   const mon = world.monsters.at(world.constrain(world.x + dx), world.constrain(world.y + dy));
   if (mon < 0) return notHere(io);
-  await attackMonster(world, io, mon);
+  await attackMonster(world, io, mon, quick);
 }
 
 /** F: fire the frigate's cannons three squares in a direction. (`Fire`) */

@@ -61,7 +61,7 @@ export class Game {
     private readonly options: GameOptions = {},
   ) {
     this.hooks = {
-      attack: (i) => attackMonster(world, io, i),
+      attack: (i) => attackMonster(world, io, i, true), // a monster come at the party: perhaps a quick fight
       bombTrap: () => act.bombTrap(world, io),
       showBall: (vx, vy) => showBall(world, io, world.constrain(world.x - 5 + vx), world.constrain(world.y - 5 + vy), Shape.FireBall),
       goWhirlpool: () => this.goWhirlpool(),
@@ -203,7 +203,7 @@ export class Game {
         }
         case 'monster':
           io.print('Attack\n');
-          return interact.attackToward(world, io, bump.dx, bump.dy);
+          return interact.attackToward(world, io, bump.dx, bump.dy, true);
         case 'counter':
           return interact.transactToward(world, io, bump.dx, bump.dy);
         case 'door':

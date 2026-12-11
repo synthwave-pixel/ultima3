@@ -13,6 +13,7 @@
  * While `world.combat` is set the viewport draws the arena instead of the map.
  */
 
+import { quickFight } from './quickFights.ts';
 import { World, type CombatState, type Combatant } from './world.ts';
 import { Location } from './party.ts';
 import { MapValue, Shape, classTile } from './tiles.ts';
@@ -296,9 +297,11 @@ function memberCanStand(tile: number): boolean {
 /**
  * Mirrors `AttackCode()`: a monster on the map is engaged. It is removed
  * from the map, leaving a chest on the terrain it stood on (pirates leave
- * their frigate), and the fight begins.
+ * their frigate), and the fight begins. `quick`: one that came at the party
+ * or was walked into, not the Attack command - it may be a quick fight
+ * (quickFights.ts), played out at once.
  */
-export async function attackMonster(world: World, io: GameIO, index: number): Promise<void> {
+export async function attackMonster(world: World, io: GameIO, index: number, quick = false): Promise<void> {
   const m = world.monsters;
   const x = m.x(index);
   const y = m.y(index);
@@ -313,6 +316,7 @@ export async function attackMonster(world: World, io: GameIO, index: number): Pr
     limitShips(world);
   }
   io.redrawMap();
+  if (quick && (await quickFight(world, io, shape, variant, { x, y }))) return;
   await combat(world, io, shape, variant);
 }
 

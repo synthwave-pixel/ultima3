@@ -837,6 +837,12 @@ export class World {
   /** Turns on Sosaria before another pirate is sent (pirates.ts). */
   pirateWait = 0;
 
+  /**
+   * Quick fights (quickFights.ts; off unless chosen): a wandering monster's fight played out at once by auto combat,
+   * kept where the party came out of it whole.
+   */
+  quickFights = false;
+
   /** Called when the game itself turns auto-combat off, so the page can show it. */
   onAutoCombatChange: (() => void) | null = null;
   /** Called when a one-time tip has been given (Snap targets'), to remember it. */

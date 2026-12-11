@@ -13,6 +13,7 @@
  * ui/dungeonView.ts turns that into pixels.
  */
 
+import { quickFight } from './quickFights.ts';
 import { World, DungeonCell } from './world.ts';
 import { nextMapMode, VIEW_NAMES } from './automap.ts';
 import { type GameIO, Key, Sound, Music, deathSound } from './io.ts';
@@ -233,7 +234,7 @@ export async function runDungeon(world: World, io: GameIO): Promise<void> {
       if (world.rng.range(0, 0x82 + d.level) < 128) continue;
       const type = Math.min(6, world.rng.range(0, d.level + 2)) + 0x18;
       world.putXYDng(DungeonCell.Chest, world.x, world.y);
-      await combat(world, io, type * 2, 0);
+      if (!(await quickFight(world, io, type * 2, 0))) await combat(world, io, type * 2, 0);
       io.clearTiles();
       continue;
     }
