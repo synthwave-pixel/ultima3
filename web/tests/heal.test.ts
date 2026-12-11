@@ -267,10 +267,10 @@ describe('the light shortcut', () => {
     const { world } = dark();
     world.member(3).mana = 40;
     const menu = labels(world, 'dungeon');
-    expect(menu.indexOf('Cast (Long light)')).toBe(menu.indexOf('Ignite torch') + 1);
+    expect(menu.indexOf('Cast (Long light)')).toBe(menu.indexOf(`Ignite torch (${world.party.torches})`) + 1);
     world.party.torches = 0; // Ignite torch greyed, the shortcut still under it
     const none = labels(world, 'dungeon');
-    expect(none.indexOf('Cast (Long light)')).toBe(none.indexOf('Ignite torch') + 1);
+    expect(none.indexOf('Cast (Long light)')).toBe(none.indexOf('Ignite torch (0)') + 1);
     world.dungeon.torch = 3;
     expect(labels(world, 'dungeon')).not.toContain('Cast (Long light)');
   });

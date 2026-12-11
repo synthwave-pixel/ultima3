@@ -351,7 +351,9 @@ These apply whatever tile set and sound set are chosen.
 - The command menu lists what the surroundings call for first: Enter on a
   town, Board on a horse, Get on a chest, Attack beside a monster. Commands
   that make no sense where you stand are left out, and ones with nothing
-  on hand (no gem, no torch, no caster alive) are grayed. What a button
+  on hand (no gem, no torch, no caster alive) are grayed. Ignite torch,
+  Peer at gem, Negate time and Unlock door show how many the party has
+  left: "Peer at gem (3)". What a button
   does is not in it: B passes, and the system buttons open the Pause menu,
   which holds the settings, auto combat, and Quit and save.
 - In combat, a ranged weapon in hand puts "Attack (Bow)" first and a

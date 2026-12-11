@@ -138,9 +138,16 @@ export function commandAvailability(world: World, scope: CommandScope): Map<stri
  */
 export function commandMenu(world: World, scope: CommandScope, template: MenuOption[]): MenuOption[] {
   const availability = commandAvailability(world, scope);
+  // What a command spends, counted on its line (after the Ultima IV port): "Peer at gem (3)", "Ignite torch (0)".
+  const { torches, gems, powders, keys } = world.party;
+  const count: Record<string, number> = { I: torches, P: gems, N: powders, U: keys };
   const shown = template
     .filter((o) => availability.get(o.key) !== 'hidden')
-    .map((o) => ({ ...o, disabled: availability.get(o.key) === 'disabled' }));
+    .map((o) => ({
+      ...o,
+      label: o.key in count ? `${o.label} (${count[o.key]})` : o.label,
+      disabled: availability.get(o.key) === 'disabled',
+    }));
   if (scope === 'combat' && world.combat) return combatMenu(world, shown);
   // Outside combat, a wounded member a caster can help puts "Cast (Heal)" first (see healPlan).
   const plan = healPlan(world);

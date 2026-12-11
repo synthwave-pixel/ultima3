@@ -347,3 +347,14 @@ describe('View map', () => {
     expect(COMMAND_MENUS.dungeon.map((o) => o.label)).toContain('View map');
   });
 });
+
+describe('counts on the menu lines', () => {
+  it('show what Ignite, Peer, Negate and Unlock would spend', () => {
+    const world = newWorld();
+    world.party.gems = 3;
+    world.party.powders = 0;
+    const field = commandMenu(world, 'field', COMMAND_MENUS.field).map((o) => o.label);
+    expect(field).toContain('Peer at gem (3)');
+    expect(field).toContain('Negate time (0)');
+  });
+});
