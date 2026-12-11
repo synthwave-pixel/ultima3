@@ -357,6 +357,7 @@ async function start(): Promise<void> {
       batterySaver: screen.batterySaver,
       maxInput: screen.maxInput,
     });
+    localSave.keepSettings(world); // the save's own settings follow (save.ts SavedSettings)
   };
   screen.onSettingsChange = remember;
   world.onMapModeChange = remember;
@@ -399,7 +400,7 @@ async function start(): Promise<void> {
     }
   }
 
-  const game = new Game(world, screen, { save: (w) => localSave.write(w), load: (w) => localSave.read(w), update });
+  const game = new Game(world, screen, { save: (w) => localSave.write(w), load: (w) => localSave.read(w, false), update });
   screen.update = update; // the Pause menu's Update line
   // Debug hook: lets the console (and the browser tests) inspect and poke the game.
   (window as unknown as { u3: unknown }).u3 = { world, screen, game, keyboard, update };

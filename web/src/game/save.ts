@@ -10,7 +10,7 @@
  * Sosaria at the square the party entered from: towns are never persisted.
  */
 
-import { World, blockExodusApproach } from './world.ts';
+import { World, blockExodusApproach, RULES, STARVATION_MODES, TIMER_MODES, type Rules, type Starvation, type Timer } from './world.ts';
 import { Location } from './party.ts';
 import { ROSTER_SIZE } from './player.ts';
 import { MapId } from '../data/resources.ts';
@@ -52,6 +52,43 @@ export interface SaveData {
   automap?: string;
   /** Each roster entry's look in the Remastered tiles, by slot (appearance.ts); a save without it has none chosen. */
   looks?: (Appearance | null)[];
+  /** The game's own settings (SavedSettings); a save from before them changes none. */
+  settings?: Partial<SavedSettings>;
+}
+
+/**
+ * A game's own settings, kept with its save and taken up with it when the game is resumed or imported (after the
+ * Ultima IV port): the rules and Gameplay's lines that go with them, so a Classic game stays Classic on another
+ * device. What belongs to the device stays as the player set it there: input, Max input, battery saver, audio, and the
+ * look (Visuals).
+ */
+export interface SavedSettings {
+  rules: Rules;
+  poisonKills: boolean;
+  starvation: Starvation;
+  balancedXp: boolean;
+  shipHelp: boolean;
+  snapTargets: boolean;
+  timer: Timer;
+  autoCombat: boolean;
+}
+
+function savedSettings(world: World): SavedSettings {
+  const { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat } = world;
+  return { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat };
+}
+
+/** Take up a save's settings, each only where it is one the game knows; says so (onRulesChange) where any changed. */
+function takeSettings(world: World, s: Partial<SavedSettings> | undefined): void {
+  if (!s || typeof s !== 'object') return;
+  const before = JSON.stringify(savedSettings(world));
+  if (RULES.includes(s.rules as Rules)) world.rules = s.rules as Rules;
+  if (STARVATION_MODES.includes(s.starvation as Starvation)) world.starvation = s.starvation as Starvation;
+  if (TIMER_MODES.includes(s.timer as Timer)) world.timer = s.timer as Timer;
+  for (const flag of ['poisonKills', 'balancedXp', 'shipHelp', 'snapTargets', 'autoCombat'] as const) {
+    if (typeof s[flag] === 'boolean') world[flag] = s[flag];
+  }
+  if (JSON.stringify(savedSettings(world)) !== before) world.onRulesChange?.();
 }
 
 /** Where the map was kept, apart from the save, before it went into it: read once into a save without one. */
@@ -108,11 +145,16 @@ export function serialize(world: World): SaveData {
     tipsNudged: world.tipsNudged,
     automap: world.autoMap.toText(),
     looks: [...world.looks],
+    settings: savedSettings(world),
   };
 }
 
-/** Restore a world from `data`. Returns false (leaving the world untouched) if the data is unusable. */
-export function restore(world: World, data: SaveData): boolean {
+/**
+ * Restore a world from `data`. Returns false (leaving the world untouched) if the data is unusable. `settings`: take up
+ * the game's own settings with it (SavedSettings) - not for "Try again from last save", where the player's choices
+ * since the save stand.
+ */
+export function restore(world: World, data: SaveData, settings = true): boolean {
   if (!Number.isInteger(data.version) || data.version < 1 || data.version > SAVE_VERSION) return false;
   try {
     const party = fromBase64(data.party);
@@ -149,6 +191,7 @@ export function restore(world: World, data: SaveData): boolean {
     world.tipsNudged = data.tipsNudged !== false;
     if (typeof data.automap === 'string') world.autoMap.fromText(data.automap);
     world.looks = Array.from({ length: ROSTER_SIZE }, (_, slot) => (Array.isArray(data.looks) ? validAppearance(data.looks[slot]) : null));
+    if (settings) takeSettings(world, data.settings);
     return true;
   } catch {
     return false;
@@ -169,16 +212,33 @@ export const localSave = {
       return false;
     }
   },
-  read(world: World): boolean {
+  /** The save into `world`; `settings` as `restore`'s. */
+  read(world: World, settings = true): boolean {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return false;
       const data = JSON.parse(raw) as SaveData;
       // A save from before the map went into it: the map the browser kept apart, until the next save takes it in.
       if (typeof data.automap !== 'string') data.automap = localStorage.getItem(LEGACY_AUTOMAP_KEY) ?? undefined;
-      return restore(world, data);
+      return restore(world, data, settings);
     } catch {
       return false;
+    }
+  },
+  /**
+   * A setting changed: the stored save's settings (SavedSettings) follow, the game left as it was saved, so the change
+   * is not undone by the save when the game is next resumed.
+   */
+  keepSettings(world: World): void {
+    if (this.off) return;
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw) as SaveData;
+      data.settings = savedSettings(world);
+      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
+    } catch {
+      /* ignore */
     }
   },
   clear(): void {

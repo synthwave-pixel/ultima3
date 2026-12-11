@@ -487,6 +487,12 @@ These apply whatever tile set and sound set are chosen.
   the one the party is aboard, outlast Lord British's mercy and a new
   party, and no more than eight lie on Sosaria at once: past that the
   one farthest from the party is gone.
+- A game keeps its own settings with its save: the rules chosen, poison,
+  starvation, the timer, Balanced XP, Ship help, Snap targets and auto
+  combat. Resuming or importing the game takes them up, so a Classic game
+  stays Classic on another device; "Try again from last save" keeps any
+  changed since. Input, Max input, Battery saver, audio and the look stay
+  as each device has them.
 - Battery saver, off by default: a minute after the last press the map
   stops animating, until the next press, for a phone or handheld left
   with the game open. Whatever changes still shows.
