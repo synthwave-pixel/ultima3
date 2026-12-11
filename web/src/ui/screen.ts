@@ -32,7 +32,7 @@ import { DungeonRenderer } from './dungeonView.ts';
 import { markerColour } from './display.ts';
 import { ScanlineOverlay } from './scanlines.ts';
 import { Glide, GLIDE_SLACK_MS, type Point } from './glide.ts';
-import { CoastPainter, coastMask, coastPattern, shoreBy } from './coast.ts';
+import { CoastPainter, coastMask, coastPattern, EdgePainter, shoreBy } from './coast.ts';
 import { World, holdCombatMark, STARVATION_MODES, TIMER_MODES } from '../game/world.ts';
 import { PlayerRecord, levelUpDue, statusLetter } from '../game/player.ts';
 import { commandMenu } from '../game/context.ts';
@@ -311,6 +311,8 @@ export class Screen implements GameIO {
   private readonly glide = new Glide();
   /** The coastlines' pieces (coast.ts). */
   private readonly coast = new CoastPainter();
+  /** Remastered's wandering shores and lava edges (coast.ts EdgePainter). */
+  private readonly edges = new EdgePainter();
   /** The view whose places the glide last took. */
   private glided: Viewport | null = null;
   /** Where the last view stood, and in what scene (`noteScene`). */
@@ -2844,6 +2846,12 @@ export class Screen implements GameIO {
     // The surf along the coasts (coast.ts), with the Standard and Nintendo tiles: by the land beside each water square
     // in the view, none toward the dark or past the view's edge.
     const coasts = this.coast.has(this.tileSetName);
+    // Remastered's edges wander instead, the ground reaching over into the water's and the lava's squares.
+    const wandering = this.tileSetName === 'Remastered';
+    const shapeAt = (i: number, dx: number, dy: number): number => {
+      const [x, y] = [(i % size) + dx, Math.floor(i / size) + dy];
+      return x < 0 || y < 0 || x >= size || y >= size ? -1 : view.cells[y * size + x].base;
+    };
     const land = (i: number, dx: number, dy: number): boolean => {
       const [x, y] = [(i % size) + dx, Math.floor(i / size) + dy];
       if (x < 0 || y < 0 || x >= size || y >= size) return false;
@@ -2853,7 +2861,10 @@ export class Screen implements GameIO {
       const at = place(i);
       if (!shown(at)) return;
       gfx.drawShape(ctx, c.base, ...at, tile);
-      if (coasts && c.base === Shape.Water) {
+      if (wandering && (c.base === Shape.Water || c.base === Shape.Lava)) {
+        const [x, y] = [view.originX + (i % size), view.originY + Math.floor(i / size)];
+        this.edges.draw(ctx, gfx, c.base === Shape.Water ? 'water' : 'lava', x, y, (dx, dy) => shapeAt(i, dx, dy), ...at, tile);
+      } else if (coasts && c.base === Shape.Water) {
         const [x, y] = [view.originX + (i % size), view.originY + Math.floor(i / size)];
         this.coast.draw(
           ctx,

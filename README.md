@@ -665,7 +665,9 @@ than the Mac version did.
 Remastered is the look a new player starts in, after the Ultima V port's
 own: its tiles and frame, a frame that changes colour with the place
 (blue on Sosaria, gold in Ambrosia, copper in towns, purple in Exodus'
-castle), sand shores and surf, the party's leader walking alone, and each
+castle), sand shores whose waterline wanders through grass and woods
+alike, lava with a ragged, crusted edge where it meets floor or grass, the
+party's leader walking alone, and each
 dungeon walled in its own stone, the frame darkening level by level. A
 character made in it chooses a figure and its colours (Organize a Party >
 Inspect party shows and renames them), and that figure is the member in a
