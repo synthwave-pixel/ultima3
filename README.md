@@ -267,9 +267,12 @@ go in turn, a diagonal of steps, as two arrow keys held do.
 
 On a keyboard the stand-ins are WASD or the arrows for the d-pad, Enter or
 Z for A, X or B for B, C for X, V or Y for Y, [ and ] for LB and RB, and
-Escape pauses. The letters are read by where the keys sit, not what they
-print, so on a French AZERTY keyboard Z Q S D walk, and the buttons are the
-keys in the same places.
+Escape pauses. The keys are read by where they sit, not what they print,
+so on a French AZERTY keyboard Z Q S D walk, ^ and $ mark foes, and the
+buttons are the keys in the same places. The Keyboard setting (Gameplay:
+Auto, QWERTY or AZERTY) is how Help names them; Auto asks the browser
+where it can say (Chrome, Edge, the desktop app) and otherwise uses the
+US names.
 
 With Snap targets on (Gameplay; on to begin with), the foe a member's
 attack would strike without aiming is marked at their turn: the one next
@@ -326,7 +329,8 @@ away.
 The menu holds the settings: auto combat, Visuals (the tile set,
 scanlines, Smooth motion and the font: the look's own, Sixtyfour,
 Legible, Dyslexic or DOS), Gameplay (the input mode, poison kills,
-starvation, balanced XP, the turn timer, Max input and Battery saver), Audio (Sound FX, Standard,
+starvation, balanced XP, the turn timer, Max input, Battery saver and
+Keyboard), Audio (Sound FX, Standard,
 Lairware or Off, and the FX level, music and the Music level), Tips (how
 the game works, for a new player, without the quest's answers), Help,
 Cheats, and Quit and save where the game allows it, on the surface and
@@ -495,7 +499,7 @@ These apply whatever tile set and sound set are chosen.
   starvation, the timer, Balanced XP, Ship help, Snap targets and auto
   combat. Resuming or importing the game takes them up, so a Classic game
   stays Classic on another device; "Try again from last save" keeps any
-  changed since. Input, Max input, Battery saver, audio and the look stay
+  changed since. Input, Max input, Battery saver, Keyboard, audio and the look stay
   as each device has them.
 - Battery saver, off by default: a minute after the last press the map
   stops animating, until the next press, for a phone or handheld left

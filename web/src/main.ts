@@ -9,6 +9,7 @@
  * visits, in localStorage.
  */
 
+import { KEYBOARDS, learnLayout, type KeyboardLayout, type LayoutSource } from './ui/keyPlaces.ts';
 import { loadResources } from './data/resources.ts';
 import { World, RULES, STARVATION_MODES, TIMER_MODES, type Rules, type Starvation, type Timer } from './game/world.ts';
 import { Game } from './game/game.ts';
@@ -84,6 +85,8 @@ interface Prefs {
   batterySaver: boolean;
   /** Max input: how soon a held key repeats (input.ts INPUT_PACES). */
   maxInput: InputPace;
+  /** The Keyboard setting: how Help names the controller's keyboard keys (keyPlaces.ts). */
+  keyboard: KeyboardLayout;
 }
 
 const DEFAULT_PREFS: Prefs = {
@@ -111,6 +114,7 @@ const DEFAULT_PREFS: Prefs = {
   touchPad: typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches,
   batterySaver: false,
   maxInput: 'medium',
+  keyboard: 'auto',
 };
 
 function loadPrefs(): Prefs {
@@ -130,6 +134,7 @@ function loadPrefs(): Prefs {
     prefs.font = validFont(prefs.font);
     if (typeof prefs.batterySaver !== 'boolean') prefs.batterySaver = DEFAULT_PREFS.batterySaver;
     if (!INPUT_PACE_NAMES.includes(prefs.maxInput)) prefs.maxInput = DEFAULT_PREFS.maxInput;
+    if (!KEYBOARDS.includes(prefs.keyboard)) prefs.keyboard = DEFAULT_PREFS.keyboard;
     if (prefs.inputMode !== 'keyboard') prefs.inputMode = DEFAULT_PREFS.inputMode;
     if (!MAP_MODES.includes(prefs.dungeonMap)) prefs.dungeonMap = 'off';
     if (!STARVATION_MODES.includes(prefs.starvation)) prefs.starvation = 'mild';
@@ -320,6 +325,10 @@ async function start(): Promise<void> {
   await screen.setFont(prefs.font, false); // before anything is drawn
   screen.batterySaver = prefs.batterySaver;
   screen.maxInput = prefs.maxInput;
+  screen.keyboardLayout = prefs.keyboard;
+  // Auto's names: what the browser says this keyboard types, asked again when the window comes back (a layout switched).
+  void learnLayout(navigator as LayoutSource);
+  window.addEventListener('focus', () => void learnLayout(navigator as LayoutSource));
   canvas.focus();
   // The Android app sent to the background is held as a hidden page is: its web view may not be told the page is
   // hidden, and would go on animating, the music and the turn timer with it. Capacitor's App plugin says so.
@@ -356,6 +365,7 @@ async function start(): Promise<void> {
       touchPad: prefs.touchPad,
       batterySaver: screen.batterySaver,
       maxInput: screen.maxInput,
+      keyboard: screen.keyboardLayout,
     });
     localSave.keepSettings(world); // the save's own settings follow (save.ts SavedSettings)
   };

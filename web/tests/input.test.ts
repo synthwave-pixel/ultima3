@@ -214,3 +214,38 @@ describe('the pad stand-ins by place', () => {
     expect(await keyboard.nextKey()).toBe('z');
   });
 });
+
+describe('the Keyboard setting', () => {
+  it("names a place as the browser says (Auto), the US name where it cannot say or says what the letters can't draw", async () => {
+    const { keyLabel, learnLayout } = await import('../src/ui/keyPlaces.ts');
+    await learnLayout({});
+    expect(keyLabel('auto', 'KeyW')).toBe('W');
+    await learnLayout({
+      keyboard: {
+        getLayoutMap: async () =>
+          new Map([
+            ['KeyW', 'z'],
+            ['BracketLeft', 'ü'],
+          ]),
+      },
+    });
+    expect(keyLabel('auto', 'KeyW')).toBe('Z');
+    expect(keyLabel('auto', 'BracketLeft')).toBe('['); // ü: not one of the game's letters
+    await learnLayout({ keyboard: { getLayoutMap: () => Promise.reject(new Error('in a frame')) } });
+    expect(keyLabel('auto', 'KeyW')).toBe('W');
+    expect(keyLabel('azerty', 'BracketRight')).toBe('$');
+    expect(keyLabel('qwerty', 'KeyA')).toBe('A');
+  });
+
+  it("reads AZERTY's ^ and $ keys, ^ a dead key, as [ and ] in Controller input", async () => {
+    const target = new EventTarget();
+    const keyboard = new Keyboard(target, () => 0);
+    keyboard.byPlace = () => true;
+    for (const [key, code] of [
+      ['Dead', 'BracketLeft'],
+      ['$', 'BracketRight'],
+    ])
+      target.dispatchEvent(Object.assign(new Event('keydown'), { key, code, repeat: false, preventDefault() {} }));
+    expect([await keyboard.nextKey(), await keyboard.nextKey()]).toEqual(['[', ']']);
+  });
+});

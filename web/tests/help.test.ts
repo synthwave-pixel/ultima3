@@ -2,9 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { helpPages, PAGE_ROWS, PAGE_WIDTH } from '../src/ui/help.ts';
 
 /** Every mode and every kind of tile set: the last page is written for the set in use. */
-const ALL = (['keyboard', 'controller'] as const).flatMap((mode) =>
-  ['Standard', 'PC VGA'].map((tiles) => ({ what: `${mode}, ${tiles}`, pages: helpPages(mode, tiles) })),
-);
+const ALL = [
+  ...(['keyboard', 'controller'] as const).flatMap((mode) =>
+    ['Standard', 'PC VGA'].map((tiles) => ({ what: `${mode}, ${tiles}`, pages: helpPages(mode, tiles) })),
+  ),
+  { what: 'controller, AZERTY', pages: helpPages('controller', 'Standard', 'azerty') },
+];
 
 /**
  * The page box cuts whatever does not fit, without a word about it: a page
@@ -45,5 +48,17 @@ describe('the help pages', () => {
     expect(all).toContain('pause menu');
     expect(all).toMatch(/auto\s*combat/i);
     expect(all).not.toMatch(/^H\s+auto combat/m);
+  });
+});
+
+describe('the keyboard stand-ins named as the keyboard prints them', () => {
+  const keys = (layout?: 'qwerty' | 'azerty') => helpPages('controller', 'Standard', layout)[0].lines.join('\n');
+
+  it('a US keyboard by its letters, a French one by its own', () => {
+    expect(keys('qwerty')).toContain('WASD/arrows: d-pad');
+    expect(keys('qwerty')).toContain('[ and ]: LB and RB');
+    expect(keys('azerty')).toContain('ZQSD/arrows: d-pad');
+    expect(keys('azerty')).toContain('Enter or W: A');
+    expect(keys('azerty')).toContain('^ and $: LB and RB');
   });
 });

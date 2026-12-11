@@ -7,6 +7,8 @@
  * set of pages shows depends on the input mode.
  */
 
+import { keyLabel, type KeyboardLayout } from './keyPlaces.ts';
+
 /**
  * Tile sets shipped in public/graphics, as the Settings menu lists them:
  * best first. Remastered is the Ultima V port's look (tools/remastered.ts);
@@ -152,39 +154,43 @@ const KEYBOARD_PAGES: HelpPage[] = [
   },
 ];
 
-const CONTROLLER_PAGES: HelpPage[] = [
-  {
-    title: 'Controller 1/2',
-    lines: [
-      'D-pad: move, menus',
-      'A: menu, and choose',
-      'B: cancel, or pass',
-      'X: ztats; in a',
-      '  fight, snap attack',
-      'Y: look; ignite in',
-      '  dungeons; cast in',
-      '  a fight',
-      'LB/RB: next foe',
-      'View or Menu: pause',
-      'Pad keys, US places:',
-      'WASD/arrows: d-pad',
-      'Enter or Z: A',
-      'X or B: B',
-      'C: X    V or Y: Y',
-      '[ and ]: LB and RB',
-      'Escape: pause: it',
-      '  has the settings,',
-      '  auto combat, quit',
-    ],
-  },
-];
+/** The controller's page, its keyboard stand-ins named as `layout` prints them (keyPlaces.ts). */
+function controllerPages(layout: KeyboardLayout): HelpPage[] {
+  const k = (code: string) => keyLabel(layout, code);
+  return [
+    {
+      title: 'Controller 1/2',
+      lines: [
+        'D-pad: move, menus',
+        'A: menu, and choose',
+        'B: cancel, or pass',
+        'X: ztats; in a',
+        '  fight, snap attack',
+        'Y: look; ignite in',
+        '  dungeons; cast in',
+        '  a fight',
+        'LB/RB: next foe',
+        'View or Menu: pause',
+        'Keys for the pad:',
+        `${k('KeyW')}${k('KeyA')}${k('KeyS')}${k('KeyD')}/arrows: d-pad`,
+        `Enter or ${k('KeyZ')}: A`,
+        `${k('KeyX')} or ${k('KeyB')}: B`,
+        `${k('KeyC')}: X    ${k('KeyV')} or ${k('KeyY')}: Y`,
+        `${k('BracketLeft')} and ${k('BracketRight')}: LB and RB`,
+        'Escape: pause: it',
+        '  has the settings,',
+        '  auto combat, quit',
+      ],
+    },
+  ];
+}
 
 /**
  * The help pages for an input mode, with the last one written for the tile
  * set in use: how it shows a member's state, and how the game is saved.
  */
-export function helpPages(mode: 'keyboard' | 'controller', tileSet: string): HelpPage[] {
-  const pages = mode === 'controller' ? CONTROLLER_PAGES : KEYBOARD_PAGES;
+export function helpPages(mode: 'keyboard' | 'controller', tileSet: string, layout: KeyboardLayout = 'qwerty'): HelpPage[] {
+  const pages = mode === 'controller' ? controllerPages(layout) : KEYBOARD_PAGES;
   const saving = mode === 'controller' ? ['Quit (Pause) saves;', 'resumes next visit.'] : ['Q saves and resumes', 'next visit.'];
   const n = pages.length + 1;
   return [...pages, { title: `Status ${n}/${n}`, lines: [...partyStatus(tileSet), '', ...saving, `Build ${BUILD}`] }];

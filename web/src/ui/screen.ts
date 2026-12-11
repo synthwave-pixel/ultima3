@@ -23,6 +23,7 @@
  * In a dungeon the viewport shows the first-person view instead.
  */
 
+import { KEYBOARD_NAMES, KEYBOARDS, type KeyboardLayout } from './keyPlaces.ts';
 import { GraphicsSet, type ImageMap } from './graphics.ts';
 import { INPUT_PACE_LABELS, INPUT_PACE_NAMES, INPUT_PACES, Keyboard, type InputPace } from './input.ts';
 import { LEVELS, levelLabel, SoundPlayer } from './sound.ts';
@@ -344,6 +345,8 @@ export class Screen implements GameIO {
   private readingPads = false;
   /** Battery saver (Gameplay): the map rests, nothing animating, a minute after the last press, until the next. */
   batterySaver = false;
+  /** The Keyboard setting (Gameplay): how Help names the keys standing in for the controller (keyPlaces.ts). */
+  keyboardLayout: KeyboardLayout = 'auto';
   /** The Pause a window losing focus sent (`onPause`) and nothing has read yet. */
   private focusPauseUnread = false;
   /** Whether the key `readKey` last read was that Pause: a wait for any key lets it pass (`waitKey`). */
@@ -1399,7 +1402,10 @@ export class Screen implements GameIO {
       'Gameplay',
       () => [
         ...(this.keyboard.lastSource === 'keyboard'
-          ? [{ key: 'I', label: `Input: ${this.inputMode === 'controller' ? 'Controller' : 'Keyboard'}` }]
+          ? [
+              { key: 'I', label: `Input: ${this.inputMode === 'controller' ? 'Controller' : 'Keyboard'}` },
+              { key: 'K', label: `Keyboard: ${KEYBOARD_NAMES[this.keyboardLayout]}` },
+            ]
           : []),
         { key: 'P', label: `Poison kills: ${onOff(w.poisonKills)}` },
         { key: 'V', label: `Starving: ${named(w.starvation)}` },
@@ -1415,6 +1421,9 @@ export class Screen implements GameIO {
           case 'I':
             this.inputMode = this.inputMode === 'controller' ? 'keyboard' : 'controller';
             this.onModeChange?.();
+            break;
+          case 'K':
+            this.keyboardLayout = KEYBOARDS[(KEYBOARDS.indexOf(this.keyboardLayout) + 1) % KEYBOARDS.length];
             break;
           case 'P':
             w.poisonKills = !w.poisonKills;
@@ -1555,7 +1564,8 @@ export class Screen implements GameIO {
    * key (A) turns the page, and Escape or B closes.
    */
   private async showHelp(): Promise<void> {
-    const pages = helpPages(this.inputMode, this.tileSetName); // the last page speaks of the set in use
+    // The last page speaks of the set in use; the controller's names its keyboard stand-ins as the Keyboard setting says.
+    const pages = helpPages(this.inputMode, this.tileSetName, this.keyboardLayout);
     const footer = this.inputMode === 'controller' ? ['A next  B close'] : ['Any key next  Esc'];
     const wasCovered = this.openPage();
     try {
