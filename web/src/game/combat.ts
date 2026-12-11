@@ -518,12 +518,18 @@ async function memberTurn(world: World, io: GameIO, member: number): Promise<voi
     io.prompt();
 
     if (world.autoCombat) await scriptTurn(world, io, member);
+    // A step refused asks the same member again under Modern and Story (Ultima IV's port's way) - but not auto combat's
+    // own, which would only be planned the same again; Classic spends the turn, as the Apple II did.
+    const again = !world.autoCombat && world.rules !== 'classic';
     const key = await waitForCombatKey(world, io, member);
     if (key === Key.Escape || key === Key.Pause) {
       await io.showPause(); // the member's turn is not spent, and its timer stops with the game
       continue;
     }
-    if (!world.diagonalMoves && DIAGONAL_KEYS.includes(key)) return; // refused, and the turn is spent
+    if (!world.diagonalMoves && DIAGONAL_KEYS.includes(key)) {
+      if (again) continue; // refused; under Classic the turn is spent
+      return;
+    }
     const move = moveForKey(key, world.diagonalMoves);
     if (move) {
       const delta = moveDelta(move);
@@ -534,7 +540,7 @@ async function memberTurn(world: World, io: GameIO, member: number): Promise<voi
         return;
       }
       io.printMessage(delta.message);
-      handleMove(world, io, member, delta.dx, delta.dy);
+      if (!handleMove(world, io, member, delta.dx, delta.dy) && again) continue;
       return;
     }
     switch (key === Key.Enter && world.snapTargets ? SNAP_KEY : key.toUpperCase()) {
@@ -644,8 +650,8 @@ function nearestOpenSquare(c: CombatState, x: number, y: number): { x: number; y
   return best;
 }
 
-/** Mirrors `HandleMove()`: step a member one cell if the arena allows. */
-export function handleMove(world: World, io: GameIO, member: number, dx: number, dy: number): void {
+/** Mirrors `HandleMove()`: step a member one cell if the arena allows. Returns whether it moved. */
+export function handleMove(world: World, io: GameIO, member: number, dx: number, dy: number): boolean {
   const c = world.combat!;
   const p = c.members[member];
   const xs = p.x + dx;
@@ -661,12 +667,13 @@ export function handleMove(world: World, io: GameIO, member: number, dx: number,
   ) {
     io.printMessage(CmdMsg.InvalidMove);
     io.sound(Sound.Bump);
-    return;
+    return false;
   }
   io.sound(Sound.Step);
   p.x = xs;
   p.y = ys;
   p.tileUnder = arenaTile(c, xs, ys);
+  return true;
 }
 
 /** A member's turn, for tests. */

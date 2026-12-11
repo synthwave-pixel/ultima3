@@ -531,6 +531,10 @@ These apply whatever tile set and sound set are chosen.
   list, says "Cancelled." and spends no turn, where the Apple II spent it.
   A spell backed out of at its own prompt gets its mana back, and Ztats in
   combat no longer uses up the member's turn.
+- Under the Modern and Story rules, a step in a fight that cannot be
+  taken (a wall, a comrade, a diagonal) says so and asks the same member
+  again, where the Apple II spent the turn. Classic spends it as ever, as
+  do auto combat's own steps.
 - Spell menus name spells by what they do (Magic bolt, Heal, Up a level),
   with the book name, cost and effect on the spell's card.
 - Other and Yell are one command, and EVOCARE works from either.

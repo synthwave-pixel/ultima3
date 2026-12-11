@@ -126,6 +126,7 @@ describe('a whole fight', () => {
     }
     world.party.location = Location.Town; // one monster only
     world.current.tiles.fill(MapValue.Floor);
+    world.rules = 'classic'; // a blocked step spends the turn, so this simple player is never stuck on a comrade
     const expBefore = world.member(0).bytes[31];
 
     // Each member's turn: attack toward the nearest living monster if adjacent, otherwise step toward it.
@@ -167,6 +168,7 @@ describe('a whole fight', () => {
       p.bytes[54] = 1;
     }
     world.party.location = Location.Town; // one monster only
+    world.rules = 'classic'; // a blocked step spends the turn, so this simple player is never stuck on a comrade
 
     // Only ever step toward the monster; never press A.
     io.keyProvider = () => {

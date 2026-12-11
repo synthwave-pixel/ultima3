@@ -189,6 +189,10 @@ export const DungeonCell = {
 export type Starvation = 'none' | 'mild' | 'classic';
 export const STARVATION_MODES: Starvation[] = ['none', 'mild', 'classic'];
 
+/** The rules chosen for a game: see World.rules. */
+export type Rules = 'modern' | 'classic' | 'story';
+export const RULES: Rules[] = ['modern', 'classic', 'story'];
+
 /** The turn timer: see World.timer. */
 export type Timer = 'slow' | 'fast' | 'off';
 export const TIMER_MODES: Timer[] = ['slow', 'fast', 'off'];
@@ -819,6 +823,12 @@ export class World {
     this.diagonalMoves = on;
     blockExodusApproach(this.surface, on);
   }
+  /**
+   * The rules chosen at "Choose Thine Adventure!" (menu.ts chooseRules). Each setting they set can be changed on its own
+   * afterwards; what has no setting of its own goes by this (a blocked step in a fight, combat.ts memberTurn).
+   */
+  rules: Rules = 'modern';
+
   /**
    * Ship help (pirates.ts; on unless Classic was chosen): a party on the coast with no ship near draws a pirate, the
    * ships on Sosaria outlast its reset, and no more than eight lie on it.

@@ -10,7 +10,7 @@
  */
 
 import { loadResources } from './data/resources.ts';
-import { World, STARVATION_MODES, TIMER_MODES, type Starvation, type Timer } from './game/world.ts';
+import { World, RULES, STARVATION_MODES, TIMER_MODES, type Rules, type Starvation, type Timer } from './game/world.ts';
 import { Game } from './game/game.ts';
 import { localSave, exportGame, parseExport, restoreExported, SAVE_KEY } from './game/save.ts';
 import { registerSW } from 'virtual:pwa-register';
@@ -61,6 +61,8 @@ interface Prefs {
   poisonKills: boolean;
   starvation: Starvation;
   balancedXp: boolean;
+  /** The rules chosen at "Choose Thine Adventure!" (World.rules). */
+  rules: Rules;
   /** Ship help (pirates.ts): on unless Classic was chosen. */
   shipHelp: boolean;
   /** Snap targets (snap.ts): on unless turned off; and the fights' tips given (snap.ts COMBAT_TIPS). */
@@ -95,6 +97,7 @@ const DEFAULT_PREFS: Prefs = {
   poisonKills: false,
   starvation: 'mild',
   balancedXp: true,
+  rules: 'modern',
   shipHelp: true,
   snapTargets: true,
   tips: [],
@@ -133,6 +136,9 @@ function loadPrefs(): Prefs {
     if (!TIMER_MODES.includes(prefs.timer)) prefs.timer = 'fast';
     // Ship help came after the rules: a player who had chosen Classic's starvation keeps the Apple II's ships.
     if (typeof prefs.shipHelp !== 'boolean') prefs.shipHelp = prefs.starvation !== 'classic';
+    // The rules' name came later still: read from the starvation they set, as near as can be.
+    if (!RULES.includes(prefs.rules))
+      prefs.rules = prefs.starvation === 'classic' ? 'classic' : prefs.starvation === 'none' ? 'story' : 'modern';
     if (!SOUND_SETS.includes(prefs.soundSet)) prefs.soundSet = 'Standard';
     prefs.effectsLevel = validLevel(prefs.effectsLevel);
     prefs.musicLevel = validLevel(prefs.musicLevel);
@@ -264,6 +270,7 @@ async function start(): Promise<void> {
   world.starvation = prefs.starvation;
   world.balancedXp = prefs.balancedXp;
   world.shipHelp = prefs.shipHelp;
+  world.rules = prefs.rules;
   world.snapTargets = prefs.snapTargets !== false;
   world.tipsShown = new Set(Array.isArray(prefs.tips) ? prefs.tips.filter((t) => typeof t === 'string') : []);
   world.timer = prefs.timer;
@@ -335,6 +342,7 @@ async function start(): Promise<void> {
       poisonKills: world.poisonKills,
       starvation: world.starvation,
       balancedXp: world.balancedXp,
+      rules: world.rules,
       shipHelp: world.shipHelp,
       snapTargets: world.snapTargets,
       tips: [...world.tipsShown],

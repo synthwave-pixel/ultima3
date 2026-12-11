@@ -336,6 +336,7 @@ export async function chooseRules(world: World, io: GameIO): Promise<boolean> {
   world.balancedXp = key !== 'C';
   world.timer = key === 'C' ? 'fast' : key === 'M' ? 'slow' : 'off';
   world.shipHelp = key !== 'C';
+  world.rules = key === 'C' ? 'classic' : key === 'M' ? 'modern' : 'story';
   world.onRulesChange?.();
   world.party.rulesPending = false;
   return true;
