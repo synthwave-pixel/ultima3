@@ -576,11 +576,12 @@ These apply whatever tile set and sound set are chosen.
 - A party wipe offers a choice: try again from the last save, or flee to
   Lord British as the Apple II did.
 - The game pauses, music included, while the window is not focused.
-- Cheats, in the Pause menu: full restore, raise every level, go home,
-  exit dungeon, gold, food, gems, keys and torches, get all marks, get all cards, and Add
-  word, which learns a word for Other early (on a controller, typed on the on-screen
-  keyboard). None of it existed in the original; it is there for testing
-  and for anyone who wants it.
+- Cheats, in the Pause menu: full restore, raise every level, exit
+  dungeon, gold, food, gems, keys and torches, get all marks, get all
+  cards, get exotics (an exotic weapon and armour for each member), Add
+  word, which learns a word for Other early (on a controller, typed on
+  the on-screen keyboard), and go home. None of it existed in the
+  original; it is there for testing and for anyone who wants it.
 
 #### Bug fixes
 

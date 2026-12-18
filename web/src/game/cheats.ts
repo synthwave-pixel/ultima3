@@ -75,41 +75,6 @@ export const CHEATS: Cheat[] = [
     },
   },
   {
-    key: 'H',
-    label: 'Go home (Lord British)',
-    available: (world) => world.party.location !== Location.Combat,
-    apply(world, io) {
-      if (world.party.location === Location.Dungeon) {
-        world.returnX = HOME_X;
-        world.returnY = HOME_Y;
-        leaveDungeon(world);
-      } else if (world.inTownOrCastle) {
-        // A horse or ship boarded in a town or castle (the one in Lord British's moat) stays there: the place is
-        // loaded afresh, with it, when next entered. The party walks out of the gate on foot (issue #23).
-        world.party.shape = PartyShape.OnFoot;
-        world.returnX = HOME_X;
-        world.returnY = HOME_Y;
-        exitToSurface(world, io);
-      } else {
-        // On foot: a horse or ship stays behind where it was, as getting out of it leaves it (commands.ts exit) - on
-        // water or grass, the squares that hold one: a horse in the woods is let go, not drawn over the trees.
-        const craft = world.party.shape !== PartyShape.OnFoot && world.getXYVal(world.x, world.y) <= MapValue.Grass;
-        if (craft) world.putXYVal(world.party.shape * 2, world.x, world.y);
-        world.party.shape = PartyShape.OnFoot;
-        // From Ambrosia, home is on Sosaria (issue #23): not the same square of Ambrosia, nor Sosaria's way back
-        // from the whirlpool set to the gate, on land, where it would leave the party aboard a ship.
-        if (world.party.location === Location.Ambrosia) {
-          world.returnToSurface();
-          world.party.location = Location.Sosaria;
-          world.trail = [];
-        }
-        world.x = world.returnX = world.party.surfaceX = HOME_X;
-        world.y = world.returnY = world.party.surfaceY = HOME_Y;
-      }
-      return 'Back at the castle gate.';
-    },
-  },
-  {
     key: 'X',
     label: 'Exit dungeon',
     available: (world) => world.party.location === Location.Dungeon,
@@ -194,6 +159,21 @@ export const CHEATS: Cheat[] = [
     },
   },
   {
+    key: 'E',
+    label: 'Get exotics',
+    available: () => true,
+    apply(world, io) {
+      // The party's gear is one shared bag (party.ts), so "to everyone" is one exotic weapon and one exotic armour for
+      // each member in the party, enough for all of them to ready and wear a set. Nothing is readied or worn for them.
+      let members = 0;
+      for (let m = 0; m < 4; m++) if (world.party.memberSlot(m) >= 0) members++;
+      world.addGear(true, 15, members);
+      world.addGear(false, 7, members);
+      io.updateStats();
+      return `${members} exotic weapons and armour, one set each.`;
+    },
+  },
+  {
     key: 'W',
     label: 'Add word',
     available: () => true,
@@ -210,6 +190,41 @@ export const CHEATS: Cheat[] = [
       if (result === 'known') return `${typed} is known already.`;
       journalCheck(world, io);
       return `Known now: ${typed}. Other offers it from now on.`;
+    },
+  },
+  {
+    key: 'H',
+    label: 'Go home (Lord British)',
+    available: (world) => world.party.location !== Location.Combat,
+    apply(world, io) {
+      if (world.party.location === Location.Dungeon) {
+        world.returnX = HOME_X;
+        world.returnY = HOME_Y;
+        leaveDungeon(world);
+      } else if (world.inTownOrCastle) {
+        // A horse or ship boarded in a town or castle (the one in Lord British's moat) stays there: the place is
+        // loaded afresh, with it, when next entered. The party walks out of the gate on foot (issue #23).
+        world.party.shape = PartyShape.OnFoot;
+        world.returnX = HOME_X;
+        world.returnY = HOME_Y;
+        exitToSurface(world, io);
+      } else {
+        // On foot: a horse or ship stays behind where it was, as getting out of it leaves it (commands.ts exit) - on
+        // water or grass, the squares that hold one: a horse in the woods is let go, not drawn over the trees.
+        const craft = world.party.shape !== PartyShape.OnFoot && world.getXYVal(world.x, world.y) <= MapValue.Grass;
+        if (craft) world.putXYVal(world.party.shape * 2, world.x, world.y);
+        world.party.shape = PartyShape.OnFoot;
+        // From Ambrosia, home is on Sosaria (issue #23): not the same square of Ambrosia, nor Sosaria's way back
+        // from the whirlpool set to the gate, on land, where it would leave the party aboard a ship.
+        if (world.party.location === Location.Ambrosia) {
+          world.returnToSurface();
+          world.party.location = Location.Sosaria;
+          world.trail = [];
+        }
+        world.x = world.returnX = world.party.surfaceX = HOME_X;
+        world.y = world.returnY = world.party.surfaceY = HOME_Y;
+      }
+      return 'Back at the castle gate.';
     },
   },
 ];

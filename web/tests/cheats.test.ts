@@ -52,6 +52,18 @@ describe('cheats', () => {
     expect(world.member(1).marks & 0x0f).toBe(0x0f);
   });
 
+  it('adds an exotic weapon and armour to the bag for each member', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    let members = 0;
+    for (let m = 0; m < 4; m++) if (world.party.memberSlot(m) >= 0) members++;
+    const weapons = world.party.gear(true, 15);
+    const armour = world.party.gear(false, 7);
+    await cheat('E').apply(world, io);
+    expect(world.party.gear(true, 15)).toBe(weapons + members);
+    expect(world.party.gear(false, 7)).toBe(armour + members);
+  });
+
   it('adds a word for Other, as if heard: only one Other offers, and once', async () => {
     const world = newWorld();
     const io = new FakeIO(world.resources);
