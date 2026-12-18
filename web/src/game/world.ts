@@ -672,6 +672,7 @@ export class World {
    * just chosen "Form party" with the first four characters.
    */
   newGame(): void {
+    this.lastCard = 0x1e;
     this.party.bytes.set(this.resources.defaultParty);
     this.roster.bytes.set(this.resources.defaultRoster);
     for (let m = 0; m < this.party.size; m++) this.member(m).inParty = true;

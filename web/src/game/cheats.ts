@@ -133,7 +133,7 @@ export const CHEATS: Cheat[] = [
   },
   {
     key: 'A',
-    label: 'Get all marks',
+    label: 'Get marks',
     available: () => true,
     apply(world, io) {
       // The four marks (Force, Fire, Snake, Kings: bits 0x10 to 0x80 of the marks byte), on everyone in the party. The
@@ -148,7 +148,7 @@ export const CHEATS: Cheat[] = [
   },
   {
     key: 'C',
-    label: 'Get all cards',
+    label: 'Get cards',
     available: () => true,
     apply(world, io) {
       // The four cards (Love, Sol, Moons, Death: bits 0x01 to 0x08 of the marks byte), on everyone in the party. The

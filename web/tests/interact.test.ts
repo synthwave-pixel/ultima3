@@ -387,6 +387,18 @@ describe('menus', () => {
     expect(world.x).toBe(42);
   });
 
+  it('a new party after the game is won finds Exodus expecting its first card again', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    world.lastCard = 0x22; // every card in, Exodus destroyed
+    io.keys = ['Y', '1', 'D', ' ', 'M']; // the party dispersed and a new one formed
+    await formParty(world, io);
+    expect(world.lastCard).toBe(0x1e);
+    world.lastCard = 0x22;
+    world.newGame();
+    expect(world.lastCard).toBe(0x1e);
+  });
+
   it('Clear notes forgets the maps, the journal and the moongates, once asked; forming a party keeps them', async () => {
     const world = newWorld();
     const io = new FakeIO(world.resources);

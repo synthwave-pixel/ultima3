@@ -578,7 +578,7 @@ These apply whatever tile set and sound set are chosen.
 - The game pauses, music included, while the window is not focused.
 - Cheats, in the Pause menu: full restore (hit points, and magic points
   for those whose class has any), raise every level, exit dungeon, gold,
-  food, gems, keys and torches, get all marks, get all cards, get exotics
+  food, gems, keys and torches, get marks, get cards, get exotics
   (an exotic weapon and armour for each member), Add word, which learns a
   word for Other early (on a controller, typed on the on-screen
   keyboard), and go home. None of it existed in the original; it is
