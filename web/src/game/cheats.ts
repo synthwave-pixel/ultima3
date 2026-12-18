@@ -12,6 +12,7 @@ import { Location } from './party.ts';
 import { exitToSurface } from './turn.ts';
 import { PartyShape } from './commands.ts';
 import { MapValue } from './tiles.ts';
+import { PlayerOffset } from './player.ts';
 import type { GameIO } from './io.ts';
 import { journalCheck, learnWord } from './journal.ts';
 
@@ -160,6 +161,36 @@ export const CHEATS: Cheat[] = [
     apply(world) {
       world.party.torches += 5;
       return `Torches: ${world.party.torches}.`;
+    },
+  },
+  {
+    key: 'A',
+    label: 'Get all marks',
+    available: () => true,
+    apply(world, io) {
+      // The four marks (Force, Fire, Snake, Kings: bits 0x10 to 0x80 of the marks byte), on everyone in the party. The
+      // cards (the low four bits) are left as they are.
+      for (let m = 0; m < 4; m++) {
+        if (world.party.memberSlot(m) < 0) continue;
+        world.member(m).bytes[PlayerOffset.Marks] |= 0xf0;
+      }
+      io.updateStats();
+      return 'Everyone bears the four marks.';
+    },
+  },
+  {
+    key: 'C',
+    label: 'Get all cards',
+    available: () => true,
+    apply(world, io) {
+      // The four cards (Love, Sol, Moons, Death: bits 0x01 to 0x08 of the marks byte), on everyone in the party. The
+      // marks (the high four bits) are left as they are.
+      for (let m = 0; m < 4; m++) {
+        if (world.party.memberSlot(m) < 0) continue;
+        world.member(m).bytes[PlayerOffset.Marks] |= 0x0f;
+      }
+      io.updateStats();
+      return 'Everyone holds the four cards.';
     },
   },
   {

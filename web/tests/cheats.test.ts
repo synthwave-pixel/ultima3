@@ -34,6 +34,24 @@ describe('cheats', () => {
     expect(world.party.keys).toBe(5);
   });
 
+  it('gives everyone all four marks, leaving the cards alone', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    world.member(0).bytes[14] = 0x01;
+    await cheat('A').apply(world, io);
+    expect(world.member(0).marks).toBe(0xf1);
+    expect(world.member(1).marks & 0xf0).toBe(0xf0);
+  });
+
+  it('gives everyone all four cards, leaving the marks alone', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    world.member(0).bytes[14] = 0x80;
+    await cheat('C').apply(world, io);
+    expect(world.member(0).marks).toBe(0x8f);
+    expect(world.member(1).marks & 0x0f).toBe(0x0f);
+  });
+
   it('adds a word for Other, as if heard: only one Other offers, and once', async () => {
     const world = newWorld();
     const io = new FakeIO(world.resources);
