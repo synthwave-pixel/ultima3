@@ -9,7 +9,7 @@
 
 import { World } from './world.ts';
 import { Location } from './party.ts';
-import { exitToSurface } from './turn.ts';
+import { exitToSurface, manaCap } from './turn.ts';
 import { PartyShape } from './commands.ts';
 import { MapValue } from './tiles.ts';
 import { PlayerOffset } from './player.ts';
@@ -43,13 +43,16 @@ export const CHEATS: Cheat[] = [
     key: 'R',
     label: 'Full restore',
     available: () => true,
-    apply(world) {
+    apply(world, io) {
       for (let m = 0; m < 4; m++) {
         if (world.party.memberSlot(m) < 0) continue;
         const p = world.member(m);
         p.status = 'G';
         p.hitPoints = p.maxHitPoints;
+        // Magic too, for those whose class has any: filled to the cap it regenerates toward (a fighter has none).
+        p.mana = Math.max(p.mana, manaCap(world, p));
       }
+      io.updateStats();
       return 'Everyone is whole again.';
     },
   },

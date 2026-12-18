@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { newWorld, FakeIO } from './helpers.ts';
 import { CHEATS } from '../src/game/cheats.ts';
+import { manaCap } from '../src/game/turn.ts';
 import { Location } from '../src/game/party.ts';
 import { MapId } from '../src/data/resources.ts';
 import { knownWords } from '../src/game/journal.ts';
@@ -32,6 +33,21 @@ describe('cheats', () => {
     expect(world.party.gems).toBe(10);
     await cheat('K').apply(world, io);
     expect(world.party.keys).toBe(5);
+  });
+
+  it('full restore also fills mana up to each class cap', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    const members: number[] = [];
+    for (let m = 0; m < 4; m++) if (world.party.memberSlot(m) >= 0) members.push(m);
+    for (const m of members) world.member(m).mana = 0;
+    await cheat('R').apply(world, io);
+    for (const m of members) {
+      const p = world.member(m);
+      expect(p.mana).toBe(manaCap(world, p));
+    }
+    // The default party has at least one caster, so this is not vacuous.
+    expect(members.some((m) => manaCap(world, world.member(m)) > 0)).toBe(true);
   });
 
   it('gives everyone all four marks, leaving the cards alone', async () => {
