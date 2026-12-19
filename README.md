@@ -793,6 +793,16 @@ Every release, with the desktop and Android downloads, is on the
 web version is updated with each release, so it runs the same game as the
 apps.
 
+### v1.0.94, December 18, 2026
+
+- Exodus: a party formed after the game was won no longer dies at every
+  card inserted, even the right one; the castle expects its first card
+  again at each journey begun (thanks to lovelycam).
+- Cheats, in the Pause menu: Get marks, Get cards and Get exotics (an
+  exotic weapon and armour for each member), and Full restore fills magic
+  points too (thanks to lovelycam). Gems, keys and torches are one cheat,
+  10 of each, and Go home is last, so the list fits without scrolling.
+
 ### v1.0.93, December 11, 2026
 
 - Quick fights, a new Gameplay setting (off by default): a wandering
