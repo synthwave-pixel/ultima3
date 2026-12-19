@@ -329,7 +329,7 @@ away.
 The menu holds the settings: auto combat, Visuals (the tile set,
 scanlines, Smooth motion and the font: the look's own, Sixtyfour,
 Legible, Dyslexic or DOS), Gameplay (the input mode, poison kills,
-starvation, balanced XP, ship help, quick fights, the turn timer, Max
+starvation, balanced XP, ship help, quick fights, weighted loot, the turn timer, Max
 input, Battery saver and Keyboard), Audio (Sound FX, Standard,
 Lairware or Off, and the FX level, music and the Music level), Tips (how
 the game works, for a new player, without the quest's answers), Help,
@@ -506,9 +506,17 @@ These apply whatever tile set and sound set are chosen.
   says what was fought and the experience. Never the Attack command, a
   town or castle, at sea, or pirates. Lord British mentions it as he
   raises a level, while it is off.
+- Weighted loot, off by default: the chest a fight leaves, on
+  Sosaria, in a town or castle, or after a dungeon encounter, holds more
+  gold the harder the monster was to kill, from the same as ever for the
+  weakest to three times as much (at most 300) for the toughest, and the
+  chance of a weapon or armour is rolled up to three times, by the same
+  scale. Chests found in the world, and what Steal takes from a shop's
+  chest, are as they were; Get chest and Appar Unem both open the larger
+  ones.
 - A game keeps its own settings with its save: the rules chosen, poison,
-  starvation, the timer, Balanced XP, Ship help, Quick fights, Snap
-  targets and auto combat. Resuming or importing the game takes them up, so a Classic game
+  starvation, the timer, Balanced XP, Ship help, Quick fights, Weighted
+  loot, Snap targets and auto combat. Resuming or importing the game takes them up, so a Classic game
   stays Classic on another device; "Try again from last save" keeps any
   changed since. Input, Max input, Battery saver, Keyboard, audio and the look stay
   as each device has them.

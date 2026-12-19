@@ -52,6 +52,8 @@ export interface SaveData {
   automap?: string;
   /** Each roster entry's look in the Remastered tiles, by slot (appearance.ts); a save without it has none chosen. */
   looks?: (Appearance | null)[];
+  /** The surface's chests that fights left, by key, with their monster HP ratio (World.monsterChests); a save without it has none. */
+  monsterChests?: [string, number][];
   /** The game's own settings (SavedSettings); a save from before them changes none. */
   settings?: Partial<SavedSettings>;
 }
@@ -72,11 +74,12 @@ export interface SavedSettings {
   timer: Timer;
   autoCombat: boolean;
   quickFights: boolean;
+  weightedLoot: boolean;
 }
 
 function savedSettings(world: World): SavedSettings {
-  const { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat, quickFights } = world;
-  return { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat, quickFights };
+  const { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat, quickFights, weightedLoot } = world;
+  return { rules, poisonKills, starvation, balancedXp, shipHelp, snapTargets, timer, autoCombat, quickFights, weightedLoot };
 }
 
 /** Take up a save's settings, each only where it is one the game knows; says so (onRulesChange) where any changed. */
@@ -86,7 +89,7 @@ function takeSettings(world: World, s: Partial<SavedSettings> | undefined): void
   if (RULES.includes(s.rules as Rules)) world.rules = s.rules as Rules;
   if (STARVATION_MODES.includes(s.starvation as Starvation)) world.starvation = s.starvation as Starvation;
   if (TIMER_MODES.includes(s.timer as Timer)) world.timer = s.timer as Timer;
-  for (const flag of ['poisonKills', 'balancedXp', 'shipHelp', 'snapTargets', 'autoCombat', 'quickFights'] as const) {
+  for (const flag of ['poisonKills', 'balancedXp', 'shipHelp', 'snapTargets', 'autoCombat', 'quickFights', 'weightedLoot'] as const) {
     if (typeof s[flag] === 'boolean') world[flag] = s[flag];
   }
   if (JSON.stringify(savedSettings(world)) !== before) world.onRulesChange?.();
@@ -146,6 +149,7 @@ export function serialize(world: World): SaveData {
     tipsNudged: world.tipsNudged,
     automap: world.autoMap.toText(),
     looks: [...world.looks],
+    monsterChests: [...world.monsterChests].filter(([key]) => key.startsWith(`${MapId.Sosaria}:`)),
     settings: savedSettings(world),
   };
 }
@@ -192,6 +196,14 @@ export function restore(world: World, data: SaveData, settings = true): boolean 
     world.tipsNudged = data.tipsNudged !== false;
     if (typeof data.automap === 'string') world.autoMap.fromText(data.automap);
     world.looks = Array.from({ length: ROSTER_SIZE }, (_, slot) => (Array.isArray(data.looks) ? validAppearance(data.looks[slot]) : null));
+    world.monsterChests = new Map(
+      Array.isArray(data.monsterChests)
+        ? data.monsterChests.filter(
+            ([key, monsterHpRatio]) =>
+              typeof key === 'string' && key.startsWith(`${MapId.Sosaria}:`) && Number.isFinite(monsterHpRatio) && monsterHpRatio >= 1,
+          )
+        : [],
+    );
     if (settings) takeSettings(world, data.settings);
     return true;
   } catch {
