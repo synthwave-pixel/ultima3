@@ -30,6 +30,16 @@ resources change.
 Its output is committed so the game runs straight after `npm install`.
 `?new` on the URL starts a fresh game instead of resuming the last one.
 
+The GitHub Pages site opens on a landing page (`src/landing/`, after
+Ultima IV's): the visitor's own download first, Play in your browser
+(`?play`), the other platforms, what's new and the looks. Only the site's
+two builds set `VITE_LANDING=1` (the release run's site job and "Redeploy
+the latest release"), with `VITE_RELEASE_VERSION` for the download links;
+`tools/landing.ts` then swaps `index.html`'s game script for
+`src/landing/boot.ts` and starts an installed copy at `?play`. Every other
+build is as it was, with no landing in it. `tools/landing-art.sh` makes
+its pictures.
+
 ### Development starts
 
 Under `npm run dev` the address bar can put the game somewhere, so

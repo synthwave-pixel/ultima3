@@ -244,10 +244,11 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
-      # The build's mark: the commit built.
-      - run: VITE_BUILD="$(git rev-parse --short=7 HEAD)" npm run build
+      # The build's mark: the commit built. The landing page (VITE_LANDING, the site alone) links this run's release.
+      - run: VITE_BUILD="$(git rev-parse --short=7 HEAD)" VITE_RELEASE_VERSION="$(node ../desktop/version.cjs)" npm run build
         env:
           VITE_BASE: /ultima3/
+          VITE_LANDING: "1"
       # The Flatpak repository: this run's own bundle, imported into a fresh OSTree repository and signed. A pruned
       # repository holds one commit anyway, so nothing needs keeping between deploys. flatpak and ostree come from the
       # cache kept per runner image, else the mirror (.github/actions/apt-install).

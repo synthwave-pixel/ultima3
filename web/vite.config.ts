@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { landingManifest, pagesLanding } from './tools/landing.ts';
 
 /** /debug in development: the development starts' index (debug.html, src/game/devStarts.ts), its query kept. Never built. */
 function debugIndex(): Plugin {
@@ -39,6 +40,8 @@ export default defineConfig({
   // VITE_BASE lets a deployment under a sub-path (GitHub Pages) prefix asset URLs.
   base: process.env.VITE_BASE ?? '/',
   plugins: [
+    // The GitHub Pages build's landing page (VITE_LANDING=1 only; tools/landing.ts).
+    pagesLanding(),
     debugIndex(),
     compatCheck(),
     // An installable app that works offline: every asset is cached on first
@@ -50,6 +53,7 @@ export default defineConfig({
         name: 'Ultima III',
         short_name: 'Ultima III',
         description: "LairWare's Macintosh Ultima III, in the browser",
+        ...landingManifest(),
         display: 'standalone',
         orientation: 'landscape',
         background_color: '#000000',
