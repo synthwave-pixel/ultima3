@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { newWorld, FakeIO } from './helpers.ts';
 import { CHEATS } from '../src/game/cheats.ts';
+import { manaCap } from '../src/game/turn.ts';
 import { Location } from '../src/game/party.ts';
 import { MapId } from '../src/data/resources.ts';
 import { knownWords } from '../src/game/journal.ts';
@@ -10,7 +11,7 @@ import { MapValue } from '../src/game/tiles.ts';
 const cheat = (key: string) => CHEATS.find((c) => c.key === key)!;
 
 describe('cheats', () => {
-  it('restores everyone, adds gold and torches', async () => {
+  it('restores everyone, adds gold, food, and gems, keys and torches', async () => {
     const world = newWorld();
     const io = new FakeIO(world.resources);
     world.member(0).status = 'D';
@@ -26,12 +27,54 @@ describe('cheats', () => {
     const food = world.party.food;
     await cheat('F').apply(world, io);
     expect(world.party.food).toBe(food + 100);
-    await cheat('T').apply(world, io);
-    expect(world.party.torches).toBe(5);
+    const [gems, keys, torches] = [world.party.gems, world.party.keys, world.party.torches];
     await cheat('M').apply(world, io);
-    expect(world.party.gems).toBe(10);
-    await cheat('K').apply(world, io);
-    expect(world.party.keys).toBe(5);
+    expect([world.party.gems, world.party.keys, world.party.torches]).toEqual([gems + 10, keys + 10, torches + 10]);
+  });
+
+  it('full restore also fills mana up to each class cap', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    const members: number[] = [];
+    for (let m = 0; m < 4; m++) if (world.party.memberSlot(m) >= 0) members.push(m);
+    for (const m of members) world.member(m).mana = 0;
+    await cheat('R').apply(world, io);
+    for (const m of members) {
+      const p = world.member(m);
+      expect(p.mana).toBe(manaCap(world, p));
+    }
+    // The default party has at least one caster, so this is not vacuous.
+    expect(members.some((m) => manaCap(world, world.member(m)) > 0)).toBe(true);
+  });
+
+  it('gives everyone all four marks, leaving the cards alone', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    world.member(0).bytes[14] = 0x01;
+    await cheat('A').apply(world, io);
+    expect(world.member(0).marks).toBe(0xf1);
+    expect(world.member(1).marks & 0xf0).toBe(0xf0);
+  });
+
+  it('gives everyone all four cards, leaving the marks alone', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    world.member(0).bytes[14] = 0x80;
+    await cheat('C').apply(world, io);
+    expect(world.member(0).marks).toBe(0x8f);
+    expect(world.member(1).marks & 0x0f).toBe(0x0f);
+  });
+
+  it('adds an exotic weapon and armour to the bag for each member', async () => {
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    let members = 0;
+    for (let m = 0; m < 4; m++) if (world.party.memberSlot(m) >= 0) members++;
+    const weapons = world.party.gear(true, 15);
+    const armour = world.party.gear(false, 7);
+    await cheat('E').apply(world, io);
+    expect(world.party.gear(true, 15)).toBe(weapons + members);
+    expect(world.party.gear(false, 7)).toBe(armour + members);
   });
 
   it('adds a word for Other, as if heard: only one Other offers, and once', async () => {

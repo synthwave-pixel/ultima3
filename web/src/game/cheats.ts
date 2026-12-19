@@ -9,9 +9,10 @@
 
 import { World } from './world.ts';
 import { Location } from './party.ts';
-import { exitToSurface } from './turn.ts';
+import { exitToSurface, manaCap } from './turn.ts';
 import { PartyShape } from './commands.ts';
 import { MapValue } from './tiles.ts';
+import { PlayerOffset } from './player.ts';
 import type { GameIO } from './io.ts';
 import { journalCheck, learnWord } from './journal.ts';
 
@@ -42,13 +43,16 @@ export const CHEATS: Cheat[] = [
     key: 'R',
     label: 'Full restore',
     available: () => true,
-    apply(world) {
+    apply(world, io) {
       for (let m = 0; m < 4; m++) {
         if (world.party.memberSlot(m) < 0) continue;
         const p = world.member(m);
         p.status = 'G';
         p.hitPoints = p.maxHitPoints;
+        // Magic too, for those whose class has any: filled to the cap it regenerates toward (a fighter has none).
+        p.mana = Math.max(p.mana, manaCap(world, p));
       }
+      io.updateStats();
       return 'Everyone is whole again.';
     },
   },
@@ -71,6 +75,108 @@ export const CHEATS: Cheat[] = [
       }
       io.updateStats();
       return 'Everyone is a level greater.';
+    },
+  },
+  {
+    key: 'X',
+    label: 'Exit dungeon',
+    available: (world) => world.party.location === Location.Dungeon,
+    apply(world) {
+      leaveDungeon(world);
+      return 'Up and out.';
+    },
+  },
+  {
+    key: 'G',
+    label: 'Get 100 gold',
+    available: () => true,
+    apply(world) {
+      world.party.gold += 100;
+      return `Gold: ${world.party.gold}.`;
+    },
+  },
+  {
+    key: 'F',
+    label: 'Get 100 food',
+    available: () => true,
+    apply(world) {
+      world.addFood(100);
+      return `Food: ${world.party.food}.`;
+    },
+  },
+  {
+    key: 'M',
+    label: 'Get 10 gems/keys/torches',
+    available: () => true,
+    apply(world) {
+      world.party.gems += 10;
+      world.party.keys += 10;
+      world.party.torches += 10;
+      return `Gems ${world.party.gems}, keys ${world.party.keys}, torches ${world.party.torches}.`;
+    },
+  },
+  {
+    key: 'A',
+    label: 'Get marks',
+    available: () => true,
+    apply(world, io) {
+      // The four marks (Force, Fire, Snake, Kings: bits 0x10 to 0x80 of the marks byte), on everyone in the party. The
+      // cards (the low four bits) are left as they are.
+      for (let m = 0; m < 4; m++) {
+        if (world.party.memberSlot(m) < 0) continue;
+        world.member(m).bytes[PlayerOffset.Marks] |= 0xf0;
+      }
+      io.updateStats();
+      return 'Everyone bears the four marks.';
+    },
+  },
+  {
+    key: 'C',
+    label: 'Get cards',
+    available: () => true,
+    apply(world, io) {
+      // The four cards (Love, Sol, Moons, Death: bits 0x01 to 0x08 of the marks byte), on everyone in the party. The
+      // marks (the high four bits) are left as they are.
+      for (let m = 0; m < 4; m++) {
+        if (world.party.memberSlot(m) < 0) continue;
+        world.member(m).bytes[PlayerOffset.Marks] |= 0x0f;
+      }
+      io.updateStats();
+      return 'Everyone holds the four cards.';
+    },
+  },
+  {
+    key: 'E',
+    label: 'Get exotics',
+    available: () => true,
+    apply(world, io) {
+      // The party's gear is one shared bag (party.ts), so "to everyone" is one exotic weapon and one exotic armour for
+      // each member in the party, enough for all of them to ready and wear a set. Nothing is readied or worn for them.
+      let members = 0;
+      for (let m = 0; m < 4; m++) if (world.party.memberSlot(m) >= 0) members++;
+      world.addGear(true, 15, members);
+      world.addGear(false, 7, members);
+      io.updateStats();
+      return `${members} exotic weapons and armour, one set each.`;
+    },
+  },
+  {
+    key: 'W',
+    label: 'Add word',
+    available: () => true,
+    async apply(world, io) {
+      // A word for Other learnt early, as if heard said (journal.ts learnWord), so a controller's Other offers it: typed
+      // on the on-screen keyboard (a keyboard types it in the message area). Only a word Other offers is kept, and the
+      // player is told so.
+      io.print('\nWord: ');
+      const typed = (await io.inputText(8, false)).trim().toUpperCase();
+      io.print('\n');
+      if (!typed) return 'No word added.';
+      const result = learnWord(world, typed);
+      if (result === 'unknown') return `Other offers no word ${typed}.`;
+      if (result === 'known') return `${typed} is known already.`;
+      journalCheck(world, io);
+      return `Known now: ${typed}. Other offers it from now on.`;
     },
   },
   {
@@ -106,79 +212,6 @@ export const CHEATS: Cheat[] = [
         world.y = world.returnY = world.party.surfaceY = HOME_Y;
       }
       return 'Back at the castle gate.';
-    },
-  },
-  {
-    key: 'X',
-    label: 'Exit dungeon',
-    available: (world) => world.party.location === Location.Dungeon,
-    apply(world) {
-      leaveDungeon(world);
-      return 'Up and out.';
-    },
-  },
-  {
-    key: 'G',
-    label: 'Get 100 gold',
-    available: () => true,
-    apply(world) {
-      world.party.gold += 100;
-      return `Gold: ${world.party.gold}.`;
-    },
-  },
-  {
-    key: 'F',
-    label: 'Get 100 food',
-    available: () => true,
-    apply(world) {
-      world.addFood(100);
-      return `Food: ${world.party.food}.`;
-    },
-  },
-  {
-    key: 'M',
-    label: 'Get 10 gems',
-    available: () => true,
-    apply(world) {
-      world.party.gems += 10;
-      return `Gems: ${world.party.gems}.`;
-    },
-  },
-  {
-    key: 'K',
-    label: 'Get 5 keys',
-    available: () => true,
-    apply(world) {
-      world.party.keys += 5;
-      return `Keys: ${world.party.keys}.`;
-    },
-  },
-  {
-    key: 'T',
-    label: 'Get 5 torches',
-    available: () => true,
-    apply(world) {
-      world.party.torches += 5;
-      return `Torches: ${world.party.torches}.`;
-    },
-  },
-  {
-    key: 'W',
-    label: 'Add word',
-    available: () => true,
-    async apply(world, io) {
-      // A word for Other learnt early, as if heard said (journal.ts learnWord), so a controller's Other offers it: typed
-      // on the on-screen keyboard (a keyboard types it in the message area). Only a word Other offers is kept, and the
-      // player is told so.
-      io.print('\nWord: ');
-      const typed = (await io.inputText(8, false)).trim().toUpperCase();
-      io.print('\n');
-      if (!typed) return 'No word added.';
-      const result = learnWord(world, typed);
-      if (result === 'unknown') return `Other offers no word ${typed}.`;
-      if (result === 'known') return `${typed} is known already.`;
-      journalCheck(world, io);
-      return `Known now: ${typed}. Other offers it from now on.`;
     },
   },
 ];

@@ -9,6 +9,7 @@
 
 import { World } from './world.ts';
 import { Location } from './party.ts';
+import type { PlayerRecord } from './player.ts';
 import { MapValue, Shape } from './tiles.ts';
 import { type GameIO, Sound } from './io.ts';
 import { spawnMonster, moveMonsters, type MonsterHooks } from './monsters.ts';
@@ -112,6 +113,32 @@ export function doWind(world: World, io: GameIO): void {
 // Ageing: food, poison, natural healing, mana regeneration
 // ---------------------------------------------------------------------------
 
+/** The class letters of the career table that cast spells, by name (`careerTable`). */
+function casterClasses(world: World) {
+  const careers = world.resources.misc.careerTable;
+  const classAt = (i: number) => String.fromCharCode(careers[i]);
+  const [, cleric, wizard, , paladin, , lark, illusionist, druid, alchemist, ranger] = Array.from({ length: 11 }, (_, i) => classAt(i));
+  return { cleric, wizard, paladin, lark, illusionist, druid, alchemist, ranger };
+}
+
+/**
+ * The most mana a member's class regenerates toward (the caps `ageChars` fills it to): nothing for the classes that
+ * cast no spells. A druid regenerates toward the higher of its two caps, a ranger the lower.
+ */
+export function manaCap(world: World, p: PlayerRecord): number {
+  const { cleric, wizard, paladin, lark, illusionist, druid, alchemist, ranger } = casterClasses(world);
+  const c = p.classLetter;
+  const int = p.intelligence;
+  const wis = p.wisdom;
+  if (c === wizard) return int;
+  if (c === cleric) return wis;
+  if (c === lark || c === alchemist) return int >> 1;
+  if (c === paladin || c === illusionist) return wis >> 1;
+  if (c === druid) return Math.max(int >> 1, wis >> 1);
+  if (c === ranger) return Math.min(int >> 1, wis >> 1);
+  return 0;
+}
+
 /**
  * Mirrors `AgeChars()`. Runs every turn on the surface and every fourth turn
  * elsewhere. Each living member regains mana according to class, eats a
@@ -126,9 +153,7 @@ export async function ageChars(world: World, io: GameIO): Promise<void> {
   world.ageTimer[1]--;
   if (world.ageTimer[1] < 0) world.ageTimer[1] = 9;
 
-  const careers = world.resources.misc.careerTable;
-  const classAt = (i: number) => String.fromCharCode(careers[i]);
-  const [, cleric, wizard, , paladin, , lark, illusionist, druid, alchemist, ranger] = Array.from({ length: 11 }, (_, i) => classAt(i));
+  const { cleric, wizard, paladin, lark, illusionist, druid, alchemist, ranger } = casterClasses(world);
 
   let starving = false;
   /** The members poison stung this tick: one line and one flash of their boxes for them all, nothing waited on. */
@@ -138,7 +163,8 @@ export async function ageChars(world: World, io: GameIO): Promise<void> {
     const p = world.member(m);
     const c = p.classLetter;
 
-    // Mana regenerates toward a class-dependent cap.
+    // Mana regenerates toward a class-dependent cap. A druid is checked against both halves, so one below both gains
+    // two a tick, as the original's.
     if (c === wizard && p.mana < p.intelligence) p.mana++;
     if (c === cleric && p.mana < p.wisdom) p.mana++;
     if ((c === lark || c === druid || c === alchemist) && p.mana < p.intelligence >> 1) p.mana++;

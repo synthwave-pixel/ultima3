@@ -94,6 +94,9 @@ export class Game {
     const { world, io } = this;
     world.done = false;
     world.timeNegate = 0;
+    // Exodus expects its first card again, as `Game()` sets `lastCard` at every start: a party formed after the game
+    // was won, or one back from the menu, finds the castle whole and the cards not yet in.
+    world.lastCard = 0x1e;
     io.showGameFrame();
     io.updateStats(true);
     io.showWind();
