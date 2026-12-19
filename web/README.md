@@ -199,6 +199,15 @@ contains except the pooled gold, food and gear.
   in `public/graphics` have them taken out, each dimmed row restored from
   the row above it. LairWare's Apple II Color TV set is not copied
   (`npm run extract` skips it).
+- **Screen look** (`shaders.ts`, `shaderOverlay.ts`) adds pixel shaders to the
+  Scanlines setting: Off, Scanlines, Hyllian CRT (a port of Hyllian's
+  crt-hyllian, MIT, notice in `shaders.ts`), CRT, Aperture grille and Soft
+  glow. A shader is GLSL ES 3.00 for WebGL2, run on a canvas laid over the
+  game's: it reads the game's canvas, and the letters layer over it, as
+  textures and draws the finished picture, its scanlines one to each of the
+  Apple II's 192 lines. Where WebGL2 is not to be had, a shader look shows
+  the plain Scanlines. The old Scanlines on/off preference is read as Off or
+  Scanlines.
 - **The Apple II Color tiles** are rebuilt, not LairWare's: that sheet was
   the 14 by 16 Apple bitmap scaled to 48 pixels with a smear three or four
   pixels wide across every edge. Each bitmap pixel is now read from the
@@ -304,7 +313,9 @@ src/ui/     browser only
   dungeonArt.ts   dungeon sheets painted per tile set
   moonArt.ts      moon phases painted per tile set
   display.ts      per-set display: phosphor colour, light ground
-  scanlines.ts    the Scanlines setting: CRT lines over the whole game
+  scanlines.ts    the Scanlines look: CRT lines over the whole game
+  shaders.ts      the Screen look names, and the pixel shaders' GLSL
+  shaderOverlay.ts  the WebGL canvas that runs a shader over the game
   platform.ts     iOS detection and the storage warning
   sound.ts        Web Audio effects: two sets, a gain table, repeat rules
   music.ts        QuickTime music decoder and synthesizer

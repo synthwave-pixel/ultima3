@@ -45,6 +45,7 @@ import { MusicPlayer } from './ui/music.ts';
 import { Screen } from './ui/screen.ts';
 import { TILE_SETS } from './ui/help.ts';
 import { WALLS } from './ui/dungeonArt.ts';
+import { lookFromPrefs, type ScreenLook } from './ui/shaders.ts';
 
 const PREFS_KEY = 'ultima3.settings';
 
@@ -52,8 +53,8 @@ const PREFS_KEY = 'ultima3.settings';
 interface Prefs {
   inputMode: 'keyboard' | 'controller';
   tiles: string;
-  /** CRT lines over the whole game (scanlines.ts); off unless asked for. */
-  scanlines: boolean;
+  /** CRT lines or a pixel shader over the whole game (shaders.ts); off unless asked for. */
+  look: ScreenLook;
   /** The top-down views glide from square to square (glide.ts); on unless turned off, for players new and old. */
   smoothMotion: boolean;
   /** The letters' font (Visuals, lettering.ts): the look's own unless another is chosen. */
@@ -95,7 +96,7 @@ const DEFAULT_PREFS: Prefs = {
   inputMode: 'controller',
   // A new player's look; one who has played before keeps theirs (loadPrefs).
   tiles: 'Remastered',
-  scanlines: false,
+  look: 'Off',
   smoothMotion: true,
   font: 'look',
   autoCombat: false,
@@ -132,7 +133,8 @@ function loadPrefs(): Prefs {
     // Apple II Color TV was dropped when scanlines became a setting; Apple II Color is its art without the fringing.
     if (prefs.tiles === 'Apple II Color TV') prefs.tiles = 'Apple II Color';
     if (!TILE_SETS.includes(prefs.tiles)) prefs.tiles = DEFAULT_PREFS.tiles;
-    if (typeof prefs.scanlines !== 'boolean') prefs.scanlines = DEFAULT_PREFS.scanlines;
+    prefs.look = lookFromPrefs(saved);
+    delete (prefs as { scanlines?: unknown }).scanlines;
     if (typeof prefs.smoothMotion !== 'boolean') prefs.smoothMotion = DEFAULT_PREFS.smoothMotion;
     prefs.font = validFont(prefs.font);
     if (typeof prefs.batterySaver !== 'boolean') prefs.batterySaver = DEFAULT_PREFS.batterySaver;
@@ -325,7 +327,7 @@ async function start(): Promise<void> {
   // ?walls=NAME (development): those walls in every dungeon (dungeonArt.ts WALLS), to try them.
   const wallsParam = dev ? params.get('walls') : null;
   if (wallsParam) screen.wallsAsked = Object.keys(WALLS).find((name) => dev!.slug(name) === dev!.slug(wallsParam)) ?? null;
-  screen.scanlines = prefs.scanlines;
+  screen.look = prefs.look;
   screen.smoothMotion = prefs.smoothMotion;
   await screen.setFont(prefs.font, false); // before anything is drawn
   screen.batterySaver = prefs.batterySaver;
@@ -349,7 +351,7 @@ async function start(): Promise<void> {
       inputMode: screen.inputMode,
       // A set asked for in the address (development) is this page's alone: the one remembered stays.
       tiles: screen.tileSetName === tilesAsked ? prefs.tiles : screen.tileSetName,
-      scanlines: screen.scanlines,
+      look: screen.look,
       smoothMotion: screen.smoothMotion,
       font: screen.font,
       autoCombat: world.autoCombat,

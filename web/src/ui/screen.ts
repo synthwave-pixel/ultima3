@@ -32,6 +32,8 @@ import { canvasStage, type AttractStage } from './attract.ts';
 import { DungeonRenderer } from './dungeonView.ts';
 import { markerColour } from './display.ts';
 import { ScanlineOverlay } from './scanlines.ts';
+import { ShaderOverlay } from './shaderOverlay.ts';
+import { nextLook, SHADER_PRESETS, type ScreenLook } from './shaders.ts';
 import { Glide, GLIDE_SLACK_MS, type Point } from './glide.ts';
 import { CoastPainter, coastMask, coastPattern, EdgePainter, shoreBy } from './coast.ts';
 import { World, holdCombatMark, STARVATION_MODES, TIMER_MODES } from '../game/world.ts';
@@ -430,6 +432,10 @@ export class Screen implements GameIO {
   tileSetName = 'Standard';
   /** CRT lines laid over the whole game when the Scanlines setting is on (scanlines.ts). */
   private readonly crt: ScanlineOverlay;
+  /** The pixel shaders over the whole game when a shader look is chosen (shaderOverlay.ts). */
+  private readonly shader: ShaderOverlay;
+  /** The Screen look in force: what was asked for, or Scanlines where the shader could not run. */
+  private lookNow: ScreenLook = 'Off';
   /** Sixtyfour, Legible and Dyslexic, set from their outlines over the canvas (letterLayer.ts). */
   private readonly letters: LetterLayer;
   /** True while the Pause menu is up: it holds the game paused, and says so itself, so no PAUSED box. */
@@ -471,6 +477,12 @@ export class Screen implements GameIO {
     for (let r = 0; r < TEXT_BOTTOM - TEXT_TOP; r++) this.textRows.push(Array<string>(TEXT_RIGHT - TEXT_LEFT).fill(' '));
     this.dungeonRenderer = DungeonRenderer.forSet(gfx);
     this.crt = new ScanlineOverlay(canvas);
+    this.shader = new ShaderOverlay(
+      canvas,
+      () => this.letters.canvas,
+      (time) => this.resting(time),
+      () => (this.look = 'Scanlines'),
+    );
     // Sixtyfour, Legible and Dyslexic set at the screen's own size, over the canvas (letterLayer.ts).
     this.letters = new LetterLayer(canvas, this.ctx, COLUMNS, ROWS, this.cell);
     // A pause holds the music and should not eat into a combat turn's timer. A window that loses focus pauses at
@@ -1169,13 +1181,21 @@ export class Screen implements GameIO {
     this.keyboard.pace = INPUT_PACES[pace];
   }
 
-  /** The Scanlines setting: on, the whole game shows CRT lines, whatever tile set is in use. */
-  get scanlines(): boolean {
-    return this.crt.enabled;
+  /**
+   * The Screen look setting: the whole game seen through CRT scanlines or a pixel shader, whatever tile set is in use.
+   * A shader look on a machine without WebGL2 shows the scanlines instead.
+   */
+  get look(): ScreenLook {
+    return this.lookNow;
   }
 
-  set scanlines(on: boolean) {
-    this.crt.enabled = on;
+  set look(look: ScreenLook) {
+    const preset = SHADER_PRESETS[look];
+    let shown = look;
+    if (preset === undefined) this.shader.hide();
+    else if (!this.shader.show(preset)) shown = 'Scanlines';
+    this.crt.enabled = shown === 'Scanlines';
+    this.lookNow = shown;
   }
 
   /**
@@ -1319,20 +1339,20 @@ export class Screen implements GameIO {
     }
   }
 
-  /** Visuals: the tile set (its own list of sets), the scanlines, Smooth motion and the font. */
+  /** Visuals: the tile set (its own list of sets), the screen look, Smooth motion and the font. */
   private async visualsMenu(): Promise<void> {
     await this.settingsList(
       'Visuals',
       () => [
         { key: 'T', label: `Tiles: ${tileSetLabel(this.tileSetName)}` },
-        { key: 'L', label: `Scanlines: ${onOff(this.scanlines)}` },
+        { key: 'L', label: `Screen look: ${this.look}` },
         { key: 'M', label: `Smooth motion: ${onOff(this.smoothMotion)}` },
         { key: 'F', label: `Font: ${FONT_LABELS[this.fontChoice]}` },
       ],
       async (key) => {
         if (key === 'T') await this.chooseTiles();
         else if (key === 'F') await this.setFont(nextFont(this.fontChoice));
-        else if (key === 'L') this.scanlines = !this.scanlines;
+        else if (key === 'L') this.look = nextLook(this.look, !this.shader.unavailable);
         else if (key === 'M') this.smoothMotion = !this.smoothMotion;
       },
     );

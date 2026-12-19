@@ -216,6 +216,11 @@ export class LetterLayer {
     return this.faceNow;
   }
 
+  /** The layer's canvas while it shows letters, for a shader to draw them into the picture; null when it shows none. */
+  get canvas(): HTMLCanvasElement | null {
+    return this.faceNow ? this.overlay : null;
+  }
+
   /** Set the letters in `face` from now on, if it has loaded; null for none. The letters there are dropped. */
   setFace(face: LetterFace | null): void {
     const now = face && this.loadedFaces.has(face) ? face : null;
