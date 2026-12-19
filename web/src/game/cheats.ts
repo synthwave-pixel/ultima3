@@ -106,29 +106,13 @@ export const CHEATS: Cheat[] = [
   },
   {
     key: 'M',
-    label: 'Get 10 gems',
+    label: 'Get 10 gems/keys/torches',
     available: () => true,
     apply(world) {
       world.party.gems += 10;
-      return `Gems: ${world.party.gems}.`;
-    },
-  },
-  {
-    key: 'K',
-    label: 'Get 5 keys',
-    available: () => true,
-    apply(world) {
-      world.party.keys += 5;
-      return `Keys: ${world.party.keys}.`;
-    },
-  },
-  {
-    key: 'T',
-    label: 'Get 5 torches',
-    available: () => true,
-    apply(world) {
-      world.party.torches += 5;
-      return `Torches: ${world.party.torches}.`;
+      world.party.keys += 10;
+      world.party.torches += 10;
+      return `Gems ${world.party.gems}, keys ${world.party.keys}, torches ${world.party.torches}.`;
     },
   },
   {

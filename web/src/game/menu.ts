@@ -839,8 +839,6 @@ function disperse(world: World): void {
   world.splitSupplies();
   for (let i = 0; i < ROSTER_SIZE; i++) world.roster.get(i).inParty = false;
   world.party.bytes.fill(0);
-  // Exodus expects its first card again: the castle is whole for the new party, and `lastCard` is not part of the party record.
-  world.lastCard = 0x1e;
 }
 
 /** Mirrors `DisperseParty()`. */

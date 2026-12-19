@@ -11,7 +11,7 @@ import { MapValue } from '../src/game/tiles.ts';
 const cheat = (key: string) => CHEATS.find((c) => c.key === key)!;
 
 describe('cheats', () => {
-  it('restores everyone, adds gold and torches', async () => {
+  it('restores everyone, adds gold, food, and gems, keys and torches', async () => {
     const world = newWorld();
     const io = new FakeIO(world.resources);
     world.member(0).status = 'D';
@@ -27,12 +27,9 @@ describe('cheats', () => {
     const food = world.party.food;
     await cheat('F').apply(world, io);
     expect(world.party.food).toBe(food + 100);
-    await cheat('T').apply(world, io);
-    expect(world.party.torches).toBe(5);
+    const [gems, keys, torches] = [world.party.gems, world.party.keys, world.party.torches];
     await cheat('M').apply(world, io);
-    expect(world.party.gems).toBe(10);
-    await cheat('K').apply(world, io);
-    expect(world.party.keys).toBe(5);
+    expect([world.party.gems, world.party.keys, world.party.torches]).toEqual([gems + 10, keys + 10, torches + 10]);
   });
 
   it('full restore also fills mana up to each class cap', async () => {
