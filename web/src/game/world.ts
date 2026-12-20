@@ -197,6 +197,12 @@ export const RULES: Rules[] = ['modern', 'classic', 'story'];
 export type Timer = 'slow' | 'fast' | 'off';
 export const TIMER_MODES: Timer[] = ['slow', 'fast', 'off'];
 
+/**
+ * What starts the `monsterChests` key of a chest in a dungeon (`World.chestKey`): "d" and the level, where a town's or
+ * the surface's starts with its map id, a number. Entering a dungeon forgets every key that starts with it.
+ */
+const DUNGEON_CHEST_PREFIX = 'd';
+
 export class World {
   readonly rng: Random;
   readonly party: Party;
@@ -415,6 +421,7 @@ export class World {
 
   /** Enter a town or castle: the current map becomes a fresh copy of it. */
   enterMap(id: number): void {
+    this.forgetChests(`${id}:`);
     this.current = this.loadMapState(id);
     this.trail = []; // everyone stands on the door square until they walk
   }
@@ -425,6 +432,7 @@ export class World {
    * for each level, which is exposed through `current.talk`.
    */
   enterDungeon(id: number): void {
+    this.forgetChests(DUNGEON_CHEST_PREFIX);
     const raw = this.resources.maps.get(id);
     if (!raw || raw.length < 2048) throw new Error(`no dungeon resource ${id}`);
     this.dungeon.tiles.set(raw.subarray(0, 2048));
@@ -672,6 +680,7 @@ export class World {
    * just chosen "Form party" with the first four characters.
    */
   newGame(): void {
+    this.monsterChests.clear();
     this.party.bytes.set(this.resources.defaultParty);
     this.roster.bytes.set(this.resources.defaultRoster);
     for (let m = 0; m < this.party.size; m++) this.member(m).inParty = true;
@@ -842,6 +851,30 @@ export class World {
    * kept where the party came out of it whole.
    */
   quickFights = false;
+
+  /**
+   * Weighted loot (a Gameplay setting, off unless chosen): the chest a fight leaves holds more the harder the
+   * monster was to kill (`monsterChests`, actions.ts getChest). Chests found in the world are unchanged.
+   */
+  weightedLoot = false;
+  /**
+   * The chests fights have left, by `chestKey`, with their monster HP ratio (combat.ts monsterHpRatio; 1 and up). A chest is only
+   * a tile or a dungeon cell, which has no room to say where it came from. Only the surface's are saved: a town, a
+   * castle or a dungeon is loaded afresh on entry, its chests with it.
+   */
+  monsterChests = new Map<string, number>();
+
+  /** Where a chest at (x, y) of the place the party is in is kept in `monsterChests`. */
+  chestKey(x: number, y: number): string {
+    return this.party.location === Location.Dungeon
+      ? `${DUNGEON_CHEST_PREFIX}${this.dungeon.level}:${x}:${y}`
+      : `${this.current.id}:${x}:${y}`;
+  }
+
+  /** A place loaded afresh has none of the chests fights left in it before: `prefix` is its keys' (`DUNGEON_CHEST_PREFIX` a dungeon's). */
+  forgetChests(prefix: string): void {
+    for (const key of [...this.monsterChests.keys()]) if (key.startsWith(prefix)) this.monsterChests.delete(key);
+  }
 
   /** Called when the game itself turns auto-combat off, so the page can show it. */
   onAutoCombatChange: (() => void) | null = null;

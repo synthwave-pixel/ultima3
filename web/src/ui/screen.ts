@@ -1412,6 +1412,7 @@ export class Screen implements GameIO {
         { key: 'X', label: `Balanced XP: ${onOff(w.balancedXp)}` },
         { key: 'H', label: `Ship help: ${onOff(w.shipHelp)}` },
         { key: 'Q', label: `Quick fights: ${onOff(w.quickFights)}` },
+        { key: 'W', label: `Weighted loot: ${onOff(w.weightedLoot)}` },
         { key: 'G', label: `Snap targets: ${onOff(w.snapTargets)}` },
         { key: 'R', label: `Timer: ${named(w.timer)}` },
         { key: 'M', label: `Max input: ${INPUT_PACE_LABELS[this.maxInput]}` },
@@ -1440,6 +1441,9 @@ export class Screen implements GameIO {
             break;
           case 'Q':
             w.quickFights = !w.quickFights;
+            break;
+          case 'W':
+            w.weightedLoot = !w.weightedLoot;
             break;
           case 'G':
             w.snapTargets = !w.snapTargets;
