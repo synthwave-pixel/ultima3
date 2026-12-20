@@ -793,6 +793,12 @@ Every release, with the desktop and Android downloads, is on the
 web version is updated with each release, so it runs the same game as the
 apps.
 
+### v1.0.95, December 19, 2026
+
+- The web version opens on a page of its own, with the download for your
+  computer or phone first, Play in your browser, and the game's looks. The
+  game itself starts from Play, and an installed copy goes straight to it.
+
 ### v1.0.94, December 18, 2026
 
 - Exodus: a party formed after the game was won no longer dies at every
