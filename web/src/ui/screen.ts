@@ -1754,6 +1754,7 @@ export class Screen implements GameIO {
     const { world } = this;
     const controller = this.inputMode === 'controller';
     const wasCovered = this.openPage();
+    const restoreLook = this.suspendLook();
     const pages = mapPages(world);
     const back: MapPage[] = [];
     let turned = 0;
@@ -1825,8 +1826,19 @@ export class Screen implements GameIO {
       }
     } finally {
       this.overlay = null;
+      restoreLook();
       this.closePage(wasCovered);
     }
+  }
+
+  /** Show the game plain, without scanlines or shader, until the returned function brings the Screen look back. */
+  private suspendLook(): () => void {
+    const look = this.lookNow;
+    this.shader.hide();
+    this.crt.enabled = false;
+    return () => {
+      this.look = look;
+    };
   }
 
   /**

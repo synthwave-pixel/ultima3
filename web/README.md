@@ -207,7 +207,9 @@ contains except the pooled gold, food and gear.
   textures and draws the finished picture, its scanlines one to each of the
   Apple II's 192 lines. Where WebGL2 is not to be had, a shader look shows
   the plain Scanlines. The old Scanlines on/off preference is read as Off or
-  Scanlines.
+  Scanlines. The shaders look best with the DOS font. They are switched off
+  while the hi-res map viewer (`showMap`) is open, and come back when it
+  closes.
 - **The Apple II Color tiles** are rebuilt, not LairWare's: that sheet was
   the 14 by 16 Apple bitmap scaled to 48 pixels with a smear three or four
   pixels wide across every edge. Each bitmap pixel is now read from the
