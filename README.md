@@ -327,7 +327,7 @@ menu, which stays up until you close it, so nothing runs on while you are
 away.
 
 The menu holds the settings: auto combat, Visuals (the tile set,
-scanlines, Smooth motion and the font: the look's own, Sixtyfour,
+the shader, Smooth motion and the font: the look's own, Sixtyfour,
 Legible, Dyslexic or DOS), Gameplay (the input mode, poison kills,
 starvation, balanced XP, ship help, quick fights, the turn timer, Max
 input, Battery saver and Keyboard), Audio (Sound FX, Standard,
@@ -515,10 +515,16 @@ These apply whatever tile set and sound set are chosen.
 - Battery saver, off by default: a minute after the last press the map
   stops animating, until the next press, for a phone or handheld left
   with the game open. Whatever changes still shows.
-- Scanlines, off by default: the look of a CRT over the whole game, in
-  any tile set, one line for each of the Apple II's 192 screen lines.
-  They are drawn in the screen's own pixels, so they stay even at any
-  window size.
+- Shader: the look of an old screen over the whole game, in any tile
+  set. Off; Scanlines, one line for each of the Apple II's 192 screen
+  lines, drawn in the screen's own pixels so they stay even at any window
+  size; or a screen shader run on the GPU: Hyllian CRT, CRT, Aperture
+  grille, Soft glow or Sameboy LCD. Each tile set starts with its own:
+  Hyllian CRT for Apple II Color, PC MCGA and PC EGA; Aperture grille for
+  Apple II Mono, Commodore 64, PC Ultima V and PC VGA; Sameboy LCD for
+  Nintendo and PC CGA; none for the others. Choosing a tile set chooses
+  its shader, and you can choose another after. Scanlines kept on from
+  before stay on.
 - Smooth motion, on by default: the map, the party, the monsters and the
   fighters glide from square to square instead of jumping, on the surface,
   in towns and castles, in combat and on the dungeon's Top down map. The
@@ -658,7 +664,7 @@ than the Mac version did.
   Ultima V sets. The Mac drew one photographic dungeon whatever the tiles;
   that pairing is the Lairware set. The monochrome set draws its
   corridors, and the combat marker, in its green phosphor.
-- Scanlines are the Scanlines setting's, not the tile sets': the Apple II
+- Scanlines are the Shader setting's, not the tile sets': the Apple II
   sheets had them baked in, and here they are taken out. LairWare's
   Apple II Color TV set, the Color art with a television's color fringes
   and scanlines, is not included.

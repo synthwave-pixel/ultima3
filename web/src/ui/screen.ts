@@ -32,6 +32,8 @@ import { canvasStage, type AttractStage } from './attract.ts';
 import { DungeonRenderer } from './dungeonView.ts';
 import { markerColour } from './display.ts';
 import { ScanlineOverlay } from './scanlines.ts';
+import { ShaderOverlay, SHADERS } from '../shaders/index.ts';
+import { ART_GRID, defaultShader, nextShader, type ShaderChoice } from './shaderSetting.ts';
 import { Glide, GLIDE_SLACK_MS, type Point } from './glide.ts';
 import { CoastPainter, coastMask, coastPattern, EdgePainter, shoreBy } from './coast.ts';
 import { World, holdCombatMark, STARVATION_MODES, TIMER_MODES } from '../game/world.ts';
@@ -430,6 +432,10 @@ export class Screen implements GameIO {
   tileSetName = 'Standard';
   /** CRT lines laid over the whole game when the Scanlines setting is on (scanlines.ts). */
   private readonly crt: ScanlineOverlay;
+  /** The screen shaders over the whole game when the Shader setting names one (../shaders). */
+  private readonly gpu: ShaderOverlay;
+  /** The Shader setting in force: what was asked for, or Scanlines where the shader could not run. */
+  private shaderNow: ShaderChoice = 'Off';
   /** Sixtyfour, Legible and Dyslexic, set from their outlines over the canvas (letterLayer.ts). */
   private readonly letters: LetterLayer;
   /** True while the Pause menu is up: it holds the game paused, and says so itself, so no PAUSED box. */
@@ -471,6 +477,11 @@ export class Screen implements GameIO {
     for (let r = 0; r < TEXT_BOTTOM - TEXT_TOP; r++) this.textRows.push(Array<string>(TEXT_RIGHT - TEXT_LEFT).fill(' '));
     this.dungeonRenderer = DungeonRenderer.forSet(gfx);
     this.crt = new ScanlineOverlay(canvas);
+    this.gpu = new ShaderOverlay(canvas, {
+      layer: () => this.letters.canvas,
+      grid: ART_GRID,
+      onLost: () => (this.shader = 'Scanlines'),
+    });
     // Sixtyfour, Legible and Dyslexic set at the screen's own size, over the canvas (letterLayer.ts).
     this.letters = new LetterLayer(canvas, this.ctx, COLUMNS, ROWS, this.cell);
     // A pause holds the music and should not eat into a combat turn's timer. A window that loses focus pauses at
@@ -1169,13 +1180,20 @@ export class Screen implements GameIO {
     this.keyboard.pace = INPUT_PACES[pace];
   }
 
-  /** The Scanlines setting: on, the whole game shows CRT lines, whatever tile set is in use. */
-  get scanlines(): boolean {
-    return this.crt.enabled;
+  /**
+   * The Shader setting: the whole game seen through CRT scanlines or a screen shader, whatever tile set is in use
+   * (choosing a tile set chooses its own: shaderSetting.ts). A shader on a machine without WebGL2 shows the scanlines.
+   */
+  get shader(): ShaderChoice {
+    return this.shaderNow;
   }
 
-  set scanlines(on: boolean) {
-    this.crt.enabled = on;
+  set shader(choice: ShaderChoice) {
+    let shown = choice;
+    if (choice === 'Off' || choice === 'Scanlines') this.gpu.hide();
+    else if (!this.gpu.show(SHADERS[choice])) shown = 'Scanlines';
+    this.crt.enabled = shown === 'Scanlines';
+    this.shaderNow = shown;
   }
 
   /**
@@ -1319,20 +1337,20 @@ export class Screen implements GameIO {
     }
   }
 
-  /** Visuals: the tile set (its own list of sets), the scanlines, Smooth motion and the font. */
+  /** Visuals: the tile set (its own list of sets), the shader, Smooth motion and the font. */
   private async visualsMenu(): Promise<void> {
     await this.settingsList(
       'Visuals',
       () => [
         { key: 'T', label: `Tiles: ${tileSetLabel(this.tileSetName)}` },
-        { key: 'L', label: `Scanlines: ${onOff(this.scanlines)}` },
+        { key: 'S', label: `Shader: ${this.shader}` },
         { key: 'M', label: `Smooth motion: ${onOff(this.smoothMotion)}` },
         { key: 'F', label: `Font: ${FONT_LABELS[this.fontChoice]}` },
       ],
       async (key) => {
         if (key === 'T') await this.chooseTiles();
         else if (key === 'F') await this.setFont(nextFont(this.fontChoice));
-        else if (key === 'L') this.scanlines = !this.scanlines;
+        else if (key === 'S') this.shader = nextShader(this.shader, !this.gpu.unavailable);
         else if (key === 'M') this.smoothMotion = !this.smoothMotion;
       },
     );
@@ -1507,8 +1525,10 @@ export class Screen implements GameIO {
   private async loadTiles(name: string): Promise<void> {
     try {
       const gfx = await GraphicsSet.load(name);
+      const changed = name !== this.tileSetName;
       this.tileSetName = name;
       this.setGraphics(gfx);
+      if (changed) this.shader = defaultShader(name); // a new tile set brings its own shader
     } catch {
       /* keep the current set */
     }
@@ -1734,6 +1754,7 @@ export class Screen implements GameIO {
     const { world } = this;
     const controller = this.inputMode === 'controller';
     const wasCovered = this.openPage();
+    const restoreShader = this.suspendShader();
     const pages = mapPages(world);
     const back: MapPage[] = [];
     let turned = 0;
@@ -1805,8 +1826,19 @@ export class Screen implements GameIO {
       }
     } finally {
       this.overlay = null;
+      restoreShader();
       this.closePage(wasCovered);
     }
+  }
+
+  /** Show the game plain, without scanlines or shader, until the returned function brings the Shader setting back. */
+  private suspendShader(): () => void {
+    const shader = this.shaderNow;
+    this.gpu.hide();
+    this.crt.enabled = false;
+    return () => {
+      this.shader = shader;
+    };
   }
 
   /**

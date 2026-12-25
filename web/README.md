@@ -199,6 +199,23 @@ contains except the pooled gold, food and gear.
   in `public/graphics` have them taken out, each dimmed row restored from
   the row above it. LairWare's Apple II Color TV set is not copied
   (`npm run extract` skips it).
+- **Shader** (Visuals; `ui/shaderSetting.ts`, the shaders in `src/shaders`)
+  is Off, Scanlines (`scanlines.ts`, the 2D lines the setting began as) or a
+  screen shader: Hyllian CRT (a port of Hyllian's crt-hyllian, MIT), CRT,
+  Aperture grille, Soft glow (those four by Pat9496) or Sameboy LCD (a port
+  of SameBoy's LCD shader, MIT). Each tile set starts with its own
+  (`TILE_SET_SHADERS`): Hyllian CRT for Apple II Color, PC MCGA and PC EGA;
+  Aperture grille for Apple II Mono, Commodore 64, PC Ultima V and PC VGA;
+  Sameboy LCD for Nintendo and PC CGA; Off for the rest. Choosing a tile
+  set chooses its shader, and another can be chosen after. A player from
+  before the setting who had Scanlines on keeps them; anyone else gets the
+  tile set's own. The shaders run on WebGL2, on a canvas laid over the
+  game's, reading the game's canvas and the letters layer as textures, one
+  scanline (or LCD row) to each of the Apple II's 192 lines. They draw only
+  when the game draws. Where WebGL2 is not to be had, a shader shows the
+  plain Scanlines. They are switched off while the hi-res map viewer
+  (`showMap`) is open. `src/shaders` knows nothing of the game, so it can
+  be copied into the other ports (its README says how).
 - **The Apple II Color tiles** are rebuilt, not LairWare's: that sheet was
   the 14 by 16 Apple bitmap scaled to 48 pixels with a smear three or four
   pixels wide across every edge. Each bitmap pixel is now read from the
@@ -304,12 +321,21 @@ src/ui/     browser only
   dungeonArt.ts   dungeon sheets painted per tile set
   moonArt.ts      moon phases painted per tile set
   display.ts      per-set display: phosphor colour, light ground
-  scanlines.ts    the Scanlines setting: CRT lines over the whole game
+  scanlines.ts    the Scanlines choice: CRT lines over the whole game
+  shaderSetting.ts  the Shader setting and each tile set's own shader
   platform.ts     iOS detection and the storage warning
   sound.ts        Web Audio effects: two sets, a gain table, repeat rules
   music.ts        QuickTime music decoder and synthesizer
   bootHold.ts     the boot screen held 3 s before the title; any press skips it
   chart.ts        Sosaria's coast chart under the map
+src/shaders/  screen shaders (WebGL2), self-contained, for any of the ports
+  index.ts        the shaders by name, in the menu's order
+  overlay.ts      the canvas over the game that runs one, drawn when the game draws
+  common.ts       the vertex program and the fragment programs' shared head
+  hyllian.ts      Hyllian CRT (MIT notice)
+  basic.ts        CRT, Aperture grille, Soft glow
+  sameboyLcd.ts   Sameboy LCD (MIT notice)
+
 src/main.ts       bootstrap, service worker, export/import transfer
 tools/compose-figures.ts   art/figures/ -> the Standard tile sheet
 tools/key-art.mjs          art/box/ -> the Steam artwork, the banner, the boot screen (needs ImageMagick 7)
