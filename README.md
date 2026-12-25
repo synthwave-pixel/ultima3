@@ -799,6 +799,17 @@ Every release, with the desktop and Android downloads, is on the
 web version is updated with each release, so it runs the same game as the
 apps.
 
+### v1.0.96, December 25, 2026
+
+- Shaders, in Visuals: the Scanlines setting becomes Shader, with the
+  looks of old screens run on the GPU over the whole game - Hyllian CRT,
+  CRT, Aperture grille, Soft glow (thanks to Pat9496) and Sameboy LCD -
+  beside Scanlines and Off. Each tile set starts with its own: Hyllian
+  CRT for Apple II Color, PC MCGA and PC EGA; Aperture grille for Apple
+  II Mono, Commodore 64, PC Ultima V and PC VGA; Sameboy LCD for Nintendo
+  and PC CGA; none for the others. Choosing a tile set chooses its
+  shader, and you can choose another after. Scanlines you had on stay on.
+
 ### v1.0.95, December 19, 2026
 
 - The web version opens on a page of its own, with the download for your
