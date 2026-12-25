@@ -45,7 +45,7 @@ import { MusicPlayer } from './ui/music.ts';
 import { Screen } from './ui/screen.ts';
 import { TILE_SETS } from './ui/help.ts';
 import { WALLS } from './ui/dungeonArt.ts';
-import { lookFromPrefs, type ScreenLook } from './ui/shaders.ts';
+import { defaultShader, shaderFromPrefs, type ShaderChoice } from './ui/shaderSetting.ts';
 
 const PREFS_KEY = 'ultima3.settings';
 
@@ -53,8 +53,8 @@ const PREFS_KEY = 'ultima3.settings';
 interface Prefs {
   inputMode: 'keyboard' | 'controller';
   tiles: string;
-  /** CRT lines or a pixel shader over the whole game (shaders.ts); off unless asked for. */
-  look: ScreenLook;
+  /** CRT lines or a screen shader over the whole game (shaderSetting.ts): the tile set's own unless another is chosen. */
+  shader: ShaderChoice;
   /** The top-down views glide from square to square (glide.ts); on unless turned off, for players new and old. */
   smoothMotion: boolean;
   /** The letters' font (Visuals, lettering.ts): the look's own unless another is chosen. */
@@ -96,7 +96,7 @@ const DEFAULT_PREFS: Prefs = {
   inputMode: 'controller',
   // A new player's look; one who has played before keeps theirs (loadPrefs).
   tiles: 'Remastered',
-  look: 'Off',
+  shader: defaultShader('Remastered'),
   smoothMotion: true,
   font: 'look',
   autoCombat: false,
@@ -133,7 +133,7 @@ function loadPrefs(): Prefs {
     // Apple II Color TV was dropped when scanlines became a setting; Apple II Color is its art without the fringing.
     if (prefs.tiles === 'Apple II Color TV') prefs.tiles = 'Apple II Color';
     if (!TILE_SETS.includes(prefs.tiles)) prefs.tiles = DEFAULT_PREFS.tiles;
-    prefs.look = lookFromPrefs(saved);
+    prefs.shader = shaderFromPrefs(saved, prefs.tiles);
     delete (prefs as { scanlines?: unknown }).scanlines;
     if (typeof prefs.smoothMotion !== 'boolean') prefs.smoothMotion = DEFAULT_PREFS.smoothMotion;
     prefs.font = validFont(prefs.font);
@@ -327,7 +327,8 @@ async function start(): Promise<void> {
   // ?walls=NAME (development): those walls in every dungeon (dungeonArt.ts WALLS), to try them.
   const wallsParam = dev ? params.get('walls') : null;
   if (wallsParam) screen.wallsAsked = Object.keys(WALLS).find((name) => dev!.slug(name) === dev!.slug(wallsParam)) ?? null;
-  screen.look = prefs.look;
+  // A set asked for in the address (development) comes with its own shader, as a set chosen does.
+  screen.shader = tilesAsked && tilesAsked !== prefs.tiles ? defaultShader(tilesAsked) : prefs.shader;
   screen.smoothMotion = prefs.smoothMotion;
   await screen.setFont(prefs.font, false); // before anything is drawn
   screen.batterySaver = prefs.batterySaver;
@@ -351,7 +352,7 @@ async function start(): Promise<void> {
       inputMode: screen.inputMode,
       // A set asked for in the address (development) is this page's alone: the one remembered stays.
       tiles: screen.tileSetName === tilesAsked ? prefs.tiles : screen.tileSetName,
-      look: screen.look,
+      shader: screen.tileSetName === tilesAsked ? prefs.shader : screen.shader,
       smoothMotion: screen.smoothMotion,
       font: screen.font,
       autoCombat: world.autoCombat,

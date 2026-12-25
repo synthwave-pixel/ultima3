@@ -188,7 +188,7 @@ export interface GameIO {
   readonly showsMenus: boolean;
   /** What the player last pressed: a keyboard, a controller or the touch pad (a tip's wording: snap.ts combatTip). */
   readonly lastSource?: 'keyboard' | 'gamepad' | 'touch';
-  /** The Settings menu (input mode, tiles, scanlines, difficulty, sound, music, help). Returns when closed. */
+  /** The Settings menu (input mode, tiles, shader, difficulty, sound, music, help). Returns when closed. */
   showSettings(): Promise<void>;
   /**
    * The Pause menu: the game stops (idle timers, combat turn timers and the
