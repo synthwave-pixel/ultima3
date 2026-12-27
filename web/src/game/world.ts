@@ -739,7 +739,7 @@ export class World {
 
   /**
    * Balanced XP (on by default, this port): a kill's experience is shared
-   * among the living members, the killer taking any remainder first. Off,
+   * among the living members, any remainder to those with the least. Off,
    * the killer takes it all, as on the Apple II.
    */
   balancedXp = true;

@@ -240,8 +240,10 @@ export async function shoot(world: World, io: GameIO, x: number, y: number, dx: 
 
 /**
  * Who gets a kill's experience: with Balanced XP the living members share it
- * equally, the killer then the others in marching order taking the odd
- * points; otherwise the killer alone, as on the Apple II.
+ * equally, the odd points going one each to those with the least experience
+ * (the killer first, then marching order, where they are level); otherwise the
+ * killer alone, as on the Apple II. Most kills are worth so little that the odd
+ * points are much of it: given by marching order they left the last well behind.
  */
 export function shareExperience(world: World, killer: number, exp: number): [number, number][] {
   if (!world.balancedXp) return [[killer, exp]];
@@ -249,7 +251,9 @@ export function shareExperience(world: World, killer: number, exp: number): [num
   if (living.length === 0) return [[killer, exp]];
   const each = Math.floor(exp / living.length);
   const odd = exp % living.length;
-  return living.map((m, i) => [m, each + (i < odd ? 1 : 0)] as [number, number]).filter(([, share]) => share > 0);
+  const total = (m: number) => world.member(m).bytes[30] * 100 + world.member(m).bytes[31];
+  const behind = [...living].sort((a, b) => total(a) - total(b)).slice(0, odd); // a stable sort: ties keep the order
+  return living.map((m) => [m, each + (behind.includes(m) ? 1 : 0)] as [number, number]).filter(([, share]) => share > 0);
 }
 
 /**

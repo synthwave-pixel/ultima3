@@ -335,7 +335,7 @@ describe('throwing daggers', () => {
 });
 
 describe('balanced experience', () => {
-  it('shares a kill among the living, killer first for the odd points, or gives it all to the killer when off', async () => {
+  it('shares a kill among the living, killer first for the odd points where all are level, or gives it all to the killer when off', async () => {
     const { newWorld } = await import('./helpers.ts');
     const { shareExperience } = await import('../src/game/combat.ts');
     const world = newWorld();
@@ -358,5 +358,47 @@ describe('balanced experience', () => {
     ]);
     world.balancedXp = false;
     expect(shareExperience(world, 1, 15)).toEqual([[1, 15]]);
+  });
+
+  /** A world whose members have `xp` experience in marching order. */
+  async function withExperience(xp: number[]) {
+    const { newWorld, FakeIO } = await import('./helpers.ts');
+    const { shareExperience } = await import('../src/game/combat.ts');
+    const { addExperience } = await import('../src/game/actions.ts');
+    const world = newWorld();
+    const io = new FakeIO(world.resources);
+    xp.forEach((n, m) => addExperience(world, io, m, n));
+    const totals = () => xp.map((_, m) => world.member(m).bytes[30] * 100 + world.member(m).bytes[31]);
+    const kill = (killer: number, exp: number) => {
+      for (const [m, share] of shareExperience(world, killer, exp)) addExperience(world, io, m, share);
+    };
+    return { world, totals, kill };
+  }
+
+  it('gives the odd points to those with the least experience, whoever killed', async () => {
+    const { totals, kill } = await withExperience([201, 157, 138, 143]);
+    kill(0, 6); // 1 each, and the odd 2 to the third and the fourth
+    expect(totals()).toEqual([202, 158, 140, 145]);
+    kill(0, 3); // too little for all: the one furthest ahead goes without, though the killer
+    expect(totals()).toEqual([202, 159, 141, 146]);
+  });
+
+  it('passes the dead over, however little experience they have', async () => {
+    const { world, totals, kill } = await withExperience([50, 40, 30, 0]);
+    world.member(3).status = 'D';
+    kill(0, 4);
+    expect(totals()).toEqual([51, 41, 32, 0]);
+  });
+
+  it('keeps the party within a point of each other over many kills, and gives out all they are worth', async () => {
+    const { totals, kill } = await withExperience([0, 0, 0, 0]);
+    const worth = [3, 4, 5, 6, 10, 15, 2, 1];
+    let given = 0;
+    for (let i = 0; i < 200; i++) {
+      kill(i % 3 === 0 ? 3 : 0, worth[i % worth.length]);
+      given += worth[i % worth.length];
+      expect(Math.max(...totals()) - Math.min(...totals())).toBeLessThanOrEqual(1);
+    }
+    expect(totals().reduce((a, b) => a + b)).toBe(given);
   });
 });
