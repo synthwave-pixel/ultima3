@@ -287,3 +287,49 @@ describe('weighing an armament for a member, on a card over the party panel', ()
     for (const o of guild) expect(o.label.length, o.label).toBeLessThanOrEqual(18);
   });
 });
+
+describe('the gold on the top border while at the counter', () => {
+  /** Visits shop `n` on `keys` (and typed `inputs`), giving the gold the top border shows as each question is asked. */
+  async function goldShown(n: number, keys: string[], inputs: string[] = [], setUp?: (world: World) => void) {
+    const world = newWorld();
+    member(world, 'F', 0, 0);
+    world.party.gold = 1000;
+    setUp?.(world);
+    const io = new FakeIO(world.resources);
+    let shown = world.party.gold;
+    io.updateStats = () => void (shown = world.party.gold);
+    const stale: string[] = [];
+    const waitKey = io.waitKey.bind(io);
+    io.waitKey = async () => {
+      if (shown !== world.party.gold) stale.push(`shows ${shown}, has ${world.party.gold}`);
+      return waitKey();
+    };
+    io.keys = keys;
+    io.inputs = inputs;
+    await shop(world, io, n, 0);
+    return { stale, shown, gold: world.party.gold };
+  }
+
+  it.each<[string, number, string[], string[]]>([
+    ['pub', 0, ['N'], ['20']],
+    ['grocer', 1, ['N'], ['20']],
+    ['healer', 2, ['2', 'Y', '1'], []],
+    ['weapons shop', 3, ['B', 'B', 'Y', 'N', ' '], []],
+    ['armour shop', 4, ['B', 'C', 'Y', 'N', ' '], []],
+    ['guild', 5, ['K', 'N'], []],
+    ['oracle', 6, ['1', 'N'], []],
+    ['stables', 7, ['Y'], []],
+  ])('is right as soon as the %s is paid', async (_name, n, keys, inputs) => {
+    const { stale, shown, gold } = await goldShown(n, keys, inputs);
+    expect(gold).toBeLessThan(1000);
+    expect(stale).toEqual([]);
+    expect(shown).toBe(gold);
+  });
+
+  it('is right as soon as armour is sold', async () => {
+    const { stale, shown, gold } = await goldShown(4, ['S', 'C', ' '], [], (world) => world.addGear(false, 2));
+    expect(gold).toBeGreaterThan(1000);
+    expect(stale).toEqual([]);
+    expect(shown).toBe(gold);
+  });
+});
