@@ -106,6 +106,15 @@ export async function shop(world: World, io: GameIO, shopNumber: number, member:
   }
 }
 
+/**
+ * Take the price and show the gold left at once: the top border is otherwise drawn again only when the turn ends, which
+ * is after the whole visit, so a purchase looked free until the party left the counter.
+ */
+function pay(world: World, io: GameIO, cost: number): void {
+  world.party.gold -= cost;
+  io.updateStats();
+}
+
 /** The pub: pay at least 7 gold for a drink and a rumour. More gold, better rumours. */
 async function pub(world: World, io: GameIO): Promise<void> {
   io.printMessage(Msg.WelcomePub);
@@ -123,7 +132,7 @@ async function pub(world: World, io: GameIO): Promise<void> {
       io.printMessage(Msg.CantPay);
       return error(io);
     }
-    world.party.gold -= paid;
+    pay(world, io, paid);
     const rumour = Math.min(9, Math.floor(paid / 10));
     io.print(world.resources.strings.Pub[rumour]);
     hearClue(world, `Pub:${rumour}`); // the journal's, noted after (interact.ts)
@@ -180,7 +189,7 @@ async function clericalPay(world: World, io: GameIO, p: PlayerRecord, cost: numb
     error(io);
     return false;
   }
-  world.party.gold -= cost;
+  pay(world, io, cost);
   io.print('Y\n');
   void p;
   return true;
@@ -316,7 +325,7 @@ async function equipmentShop(world: World, io: GameIO, p: PlayerRecord, isWeapon
       const sure = await yesNo(io);
       io.print(sure ? 'Y' : 'N');
       if (!sure) continue;
-      world.party.gold -= price;
+      pay(world, io, price);
       world.addGear(isWeapon, index);
       io.printMessage(Msg.HereYouAre);
       // Something new this member can use: offer to put it to use now.
@@ -351,6 +360,7 @@ async function equipmentShop(world: World, io: GameIO, p: PlayerRecord, isWeapon
         return error(io);
       }
       world.party.setGear(isWeapon, index, world.party.gear(isWeapon, index) - 1);
+      io.updateStats(); // the gold taken in, shown at once as what is paid is
       io.printMessage(Msg.ThankYou);
       mode = 'S';
     }
@@ -402,7 +412,7 @@ async function guild(world: World, io: GameIO): Promise<void> {
       io.printMessage(Msg.NoFunds);
       return;
     }
-    world.party.gold -= cost;
+    pay(world, io, cost);
     world.party[what] += quantity;
     io.printMessage(Msg.GuildAnythingElse);
     if (!(await yesNo(io))) {
@@ -430,7 +440,7 @@ async function oracle(world: World, io: GameIO): Promise<void> {
       io.printMessage(Msg.CantPay);
       return error(io);
     }
-    world.party.gold -= cost;
+    pay(world, io, cost);
     io.print(world.resources.strings.Radrion[digit]);
     hearClue(world, `Radrion:${digit}`); // the journal's, noted after (interact.ts)
     io.printMessage(Msg.MoreOffering);
@@ -461,7 +471,7 @@ async function horses(world: World, io: GameIO): Promise<void> {
     io.printMessage(Msg.NoGoldHorse);
     return error(io);
   }
-  world.party.gold -= cost;
+  pay(world, io, cost);
   io.print('Y\n\n');
   io.printMessage(Msg.RideFast);
   world.party.shape = 0x14;
