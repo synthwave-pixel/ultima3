@@ -3,7 +3,7 @@
  *
  * The GitHub Pages landing page itself, after Ultima IV's (the owner's, 2026-12-19): the banner, the story, what's
  * new, the thirteen looks and a dungeon corridor on the left; on the right the visitor's download, play in the browser, the
- * other platforms, a note that nothing else is needed, and the sibling games. Drawn in place of the game's canvas;
+ * other platforms, a note that the game files come with it, and the sibling games. Drawn in place of the game's canvas;
  * nothing of the game is loaded. The pictures are made by tools/landing-art.sh.
  */
 
@@ -32,23 +32,28 @@ import c64 from './img/commodore-64.jpg';
 
 /** Each platform's name, its note, and its main button's words (the second choice's where it has one). */
 const PLATFORMS: Record<Platform, { name: string; note: string; button: string; also?: string }> = {
-  windows: { name: 'Windows', note: 'For Windows 10 and 11.', button: 'Download for Windows', also: 'Portable version' },
-  mac: { name: 'macOS', note: 'For Macs with Apple Silicon and macOS 13 or later.', button: 'Download for Mac' },
-  linux: { name: 'Linux', note: 'For 64-bit Linux desktops.', button: 'Download the AppImage' },
+  windows: {
+    name: 'Windows',
+    note: 'Windows 10 or 11. If SmartScreen stops it, choose More info, then Run anyway.',
+    button: 'Download for Windows',
+    also: 'Portable version',
+  },
+  mac: { name: 'macOS', note: 'Apple Silicon, macOS 13 or later.', button: 'Download for Mac' },
+  linux: { name: 'Linux', note: '64-bit AppImage. Make it executable, then run it.', button: 'Download the AppImage' },
   steamos: { name: 'Steam Deck / SteamOS', note: 'Install it in Desktop Mode, then add it to Steam.', button: 'Install on SteamOS' },
   android: {
     name: 'Android',
-    note: 'For Android 6 and later. You install it from the downloaded file.',
+    note: 'Android 6 or later. Open the APK and allow the install when Android asks.',
     button: 'Download for Android',
   },
   ios: {
     name: 'iPhone & iPad',
-    note: 'Play in Safari. To keep it, tap Share and then Add to Home Screen.',
+    note: 'Safari deletes your saves if you stay away for a week. To keep them, tap Share, then Add to Home Screen, and play from there.',
     button: 'Play on iPhone or iPad',
   },
   chromeos: {
     name: 'Chromebook',
-    note: 'Play in Chrome. To keep it, install it from the address bar.',
+    note: 'Runs in Chrome. The install button in the address bar makes it an app.',
     button: 'Play on your Chromebook',
   },
 };
@@ -74,15 +79,27 @@ const LOOKS: [string, string][] = [
 ];
 
 const WHATS_NEW: [string, string][] = [
-  ['Play your way', 'Choose Modern, the easier Story mode, or Classic, which plays just like the original.'],
-  ['No commands to memorize', 'Every action is in a menu. It works the same with a gamepad, a keyboard or a touch screen.'],
-  ['A map and a journal', 'The map fills in as you explore. The journal gives just enough hints to finish without a guide.'],
+  [
+    'Three sets of rules',
+    "Modern is the recommended one: poison and hunger can't kill, and the turn timer is slower. Story also turns off hunger and the timer. Classic keeps the Apple II's rules.",
+  ],
+  [
+    'Menus for commands',
+    "Press A or Enter for a menu of what you can do where you stand. If you'd rather type letters, keyboard mode has the Apple II's commands.",
+  ],
+  [
+    'A map and a journal',
+    "The map shows what your party has seen, in each town and on each dungeon level. The journal keeps the clues you've heard and has a hint for each step of the quest.",
+  ],
   [
     'Less of the grind',
-    'One button casts the right heal, opens a chest safely or lights a dungeon. A wandering fight can play out at once.',
+    'One menu item casts the right heal, opens a chest safely or lights a dungeon. With Quick fights on, auto combat fights wandering monsters for you.',
   ],
-  ['Saves that travel', 'Move a game between your computer, your phone and your Steam Deck.'],
-  ['Still Ultima III', 'Not one of the original data files has been changed. The old rules and looks are all still there.'],
+  ['Portable saves', 'Export a save to a text file (JSON) and import it to another platform to keep playing.'],
+  [
+    'The original data files',
+    "LairWare's data files are unchanged. Choose Classic rules and keyboard mode to play by the Apple II's rules and commands.",
+  ],
 ];
 
 const GITHUB = `https://github.com/${REPO}`;
@@ -90,16 +107,12 @@ const DOC = (file: string): string => `${GITHUB}/blob/main/${file}`;
 
 /** Find out more: the repository's pages a player would want, the issues, and the videos. `base` is the site's path. */
 const more = (base: string): [string, string, string][] => [
-  ['Report an issue', `${GITHUB}/issues`, "Found a bug, or something that doesn't feel right? Let us know on GitHub."],
-  ['More information', DOC('README.md'), 'How to install and play, the settings, and the credits.'],
-  ['What changed', DOC('README.md#what-changed'), 'Every change from the original, in full.'],
-  ['Every tile set', `${base}tiles.html`, 'Every tile of every look, drawn and animated as the game draws it.'],
-  ['Showcase saves', DOC('showcase/README.md'), "Saved games ready at some of Sosaria's sights."],
-  [
-    'History & Retrospective',
-    'https://youtu.be/N_m3u9MZ8NU',
-    'How Ultima III began, and how it started Origin Systems. A video retrospective by Majuular.',
-  ],
+  ['Report an issue', `${GITHUB}/issues`, 'Bugs and suggestions, on GitHub.'],
+  ['More information', DOC('README.md'), 'Install steps for each platform, controls and credits.'],
+  ['What changed', DOC('README.md#what-changed'), "Each change from LairWare's version, by area. It's long."],
+  ['Every tile set', `${base}tiles.html`, "Each look's tiles, animated as in the game."],
+  ['Showcase saves', DOC('showcase/README.md'), "Saves to import, from the opening to Exodus's castle."],
+  ['History & Retrospective', 'https://youtu.be/N_m3u9MZ8NU', "Majuular's video about Ultima III."],
   ['ChangeNode on YouTube', 'https://www.youtube.com/@ChangeNode', 'Video essays on software and game development.'],
 ];
 
@@ -154,12 +167,12 @@ export function showLanding(
   const others = ORDER.filter((k) => k !== here)
     .map((k) => `<a href="${esc(links[k].href)}"><b>${PLATFORMS[k].name}</b><span aria-hidden="true">›</span></a>`)
     .join('');
-  const intel = here === 'mac' ? ` <a href="?play">Intel Mac? Play in your browser instead.</a>` : '';
-  const deck = here === 'linux' ? ` <a href="${esc(links.steamos.href)}">Steam Deck? Use the SteamOS version.</a>` : '';
+  const intel = here === 'mac' ? ` <a href="?play">On an Intel Mac, play in your browser.</a>` : '';
+  const deck = here === 'linux' ? ` <a href="${esc(links.steamos.href)}">For a Steam Deck, get the SteamOS version.</a>` : '';
   // An Android tablet asking for the desktop site looks like Linux, but with touch.
   const tablet =
     here === 'linux' && (navigator.maxTouchPoints ?? 0) > 1
-      ? ` <a href="${esc(links.android.href)}">On an Android tablet? Get the Android version.</a>`
+      ? ` <a href="${esc(links.android.href)}">For an Android tablet, get the Android version.</a>`
       : '';
   const also = links[here].also && p.also ? `<a class="btn secondary" href="${esc(links[here].also.href)}">${p.also}</a>` : '';
 
@@ -171,13 +184,15 @@ export function showLanding(
   <main>
     <h1 class="visually-hidden">Ultima III: Exodus</h1>
     <img class="plate" src="${plate}" width="960" height="576" alt="">
-    <h2>The classic, rebuilt to play today</h2>
-    <p>Sosaria is just as you remember it, and so is the hunt for Exodus. What's new is how it plays. You choose what to do from a menu instead of typing commands. A map fills in as you explore, and a journal keeps track of what you learn. You can play with a keyboard, a gamepad or a touch screen. Everything you need comes with it.</p>
+    <h2>Ultima III on a new engine</h2>
+    <p>This is Ultima III rewritten in TypeScript from LairWare's Macintosh version. The game files come with it, and it runs on Windows, Mac, Linux, Steam Deck and Android, or in your browser.</p>
+    <p>The maps, the dialogue and the quest come from LairWare's data files. The new code adds menus for the commands, a map that fills in as you explore, a quest journal and two new looks. You can play with a controller, a keyboard or a touch screen.</p>
     <h2>What's new</h2>
     <div class="cards">${WHATS_NEW.map(([t, d]) => `<div><h3>${t}</h3><p>${d}</p></div>`).join('')}</div>
-    <h2>Thirteen looks, one game</h2>
+    <h2>Thirteen looks</h2>
+    <p>You can switch between them at any time from the Pause menu, under Visuals.</p>
     <div class="looks">${LOOKS.map(([src, name]) => `<figure><img src="${src}" loading="lazy" alt="The start of the game in the ${esc(name)} look">${esc(name)}</figure>`).join('')}</div>
-    <h2>Below Sosaria</h2>
+    <h2>Dungeons</h2>
     <img class="plate" src="${dungeon}" loading="lazy" width="960" height="576" alt="A dungeon corridor in red brick, in the Remastered look">
     <h2>Find out more</h2>
     <div class="cards more-links">${more(base)
@@ -192,7 +207,7 @@ export function showLanding(
       ${also}
       ${plays ? '' : '<a class="btn secondary" href="?play">Play in your browser</a>'}
       <div class="list"><div>Other platforms</div>${others}</div>
-      <div class="need"><b>Nothing else to buy.</b> The game comes with everything it needs. It is built on LairWare's Macintosh version, which Richard Garriott allowed Leon McNeill to release.</div>
+      <div class="need"><b>The game files are included.</b> It is built on Leon McNeill's LairWare version for the Macintosh, which Richard Garriott gave him permission to release.</div>
     </aside>
     <div class="more">
       <h2 class="panel-title small">Also try Ultima IV and Ultima V</h2>
