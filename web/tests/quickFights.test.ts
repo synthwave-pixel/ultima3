@@ -50,6 +50,22 @@ describe('quick fights', () => {
     expect(io.sounds).toContain('Hit');
   });
 
+  it('tell the experience of a member it takes past a hundred', async () => {
+    const { world, io } = scene(true);
+    for (let m = 0; m < 4; m++) {
+      const p = world.member(m);
+      p.name = `Member${m}`;
+      p.bytes[30] = m === 0 ? 1 : 3; // the first at 199, the least, so any kill takes them to 200; the rest at 350
+      p.bytes[31] = m === 0 ? 99 : 50;
+    }
+    await attackMonster(world, io, 0, true);
+    expect(lastQuickWhy).toBeNull();
+    const gained = world.member(0).totalExperience - 199;
+    expect(gained).toBeGreaterThan(0);
+    // Told by name, or as what each earned where all earned the same.
+    expect(io.output.replace(/\s+/g, ' ')).toMatch(new RegExp(`Member0 ${gained}\\b|${gained} XP each`));
+  });
+
   it('leave the real game untouched where the party would come out hurt, and the fight to the field', async () => {
     const { world, io } = scene(false);
     const before = savedCopy(world);

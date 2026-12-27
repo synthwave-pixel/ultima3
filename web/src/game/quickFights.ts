@@ -177,7 +177,7 @@ interface Before {
 }
 function before(world: World): Before {
   const m = Array.from({ length: world.party.size }, (_, i) => world.member(i));
-  return { xp: m.map((p) => p.experience), status: m.map((p) => p.status), hp: m.map((p) => p.hitPoints) };
+  return { xp: m.map((p) => p.totalExperience), status: m.map((p) => p.status), hp: m.map((p) => p.hitPoints) };
 }
 
 /** Why the trial's fight is turned down, or null to keep it: the rule at the head of this file. */
@@ -272,7 +272,7 @@ function commit(world: World, trial: World): void {
 
 /** The experience the fight earned: "40 XP each" (or "40 XP" for one), else each member's that earned any. */
 function xpEarned(world: World, was: Before): string {
-  const gains = was.xp.map((xp, m) => world.member(m).experience - xp);
+  const gains = was.xp.map((xp, m) => world.member(m).totalExperience - xp);
   if (gains.every((n) => n === gains[0])) return gains[0] > 0 ? `${gains[0]} XP${gains.length > 1 ? ' each' : ''}.` : '';
   const each = gains.flatMap((n, m) => (n > 0 ? [`${world.member(m).name.trim()} ${n}`] : []));
   return each.length ? `XP: ${each.join(', ')}.` : '';

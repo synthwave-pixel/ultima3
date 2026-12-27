@@ -181,6 +181,11 @@ export class PlayerRecord {
     return this.bytes[PlayerOffset.Experience];
   }
 
+  /** All the experience earned, the levels' hundreds with it (0-9899). */
+  get totalExperience(): number {
+    return this.bytes[PlayerOffset.Level] * 100 + this.experience;
+  }
+
   /** Food is three base-100 digits; the fraction byte is not shown to the player. */
   get food(): number {
     return this.bytes[PlayerOffset.FoodHundreds] * 100 + this.bytes[PlayerOffset.FoodUnits];
