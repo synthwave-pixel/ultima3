@@ -483,7 +483,8 @@ These apply whatever tile set and sound set are chosen.
   themselves for a minute, no key pressed, pauses until the player comes
   back.
 - Balanced XP, on by default: a kill's experience is shared among the
-  living members instead of going all to the killer.
+  living members instead of going all to the killer, the points that do
+  not divide evenly going to those with the least experience.
 - Ship help, on unless Classic was chosen. On the Apple II a lost ship
   (to Lord British's mercy, a new party, the whirlpool) could only be
   won back from a pirate, about one wandering monster in forty. With ship
