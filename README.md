@@ -799,6 +799,13 @@ Every release, with the desktop and Android downloads, is on the
 web version is updated with each release, so it runs the same game as the
 apps.
 
+### v1.0.97, December 26, 2026
+
+- The site's landing page says what the game is and what each download
+  needs, in plainer words: Windows' SmartScreen step, making the AppImage
+  executable, allowing the Android install, and keeping iPhone saves by
+  adding the game to the Home Screen. The link preview says the same.
+
 ### v1.0.96, December 25, 2026
 
 - Shaders, in Visuals: the Scanlines setting becomes Shader, with the
