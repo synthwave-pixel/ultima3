@@ -1,0 +1,178 @@
+/* Ultima III's product page colours and faces (web/src/landing/landing.css). */
+@font-face { font-family: 'U3 Fell'; src: url(IMFeENrm28P.ttf); font-display: swap; }
+:root {
+  color-scheme: dark;
+  --bg: #0d0504; --bg2: #170907; --panel: #1e0c09; --line: #45201a; --frame: #2c120d;
+  --text: #ede0d2; --sub: #ab988b; --gold: #efb94f; --gold2: #b5792c; --delve: #e8754a; --secret: #8fc7e8;
+  --serif: 'U3 Fell', Georgia, serif;
+}
+.hero { background-image: url(banner.jpg); }
+/* The atlas pages, for every game. Colours and faces are the game's own, set in its theme.css; the measures and the
+   shapes follow the product pages: a banner, two columns with a rail, plates with a double edge. */
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 16px; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 19px/1.6 var(--serif); }
+a { color: var(--gold); }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.hero { display: block; position: relative; width: 100%; aspect-ratio: 1920 / 620; max-height: 420px; background-position: center 40%; background-size: cover; }
+.hero::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 50%, var(--bg)); }
+.hero.half { width: 50%; max-height: 210px; margin: 0 auto; }
+/* The whole picture at half its size: its sides fade into the page. */
+.hero.half::after { background: linear-gradient(180deg, transparent 60%, var(--bg)), linear-gradient(90deg, var(--bg), transparent 14%, transparent 86%, var(--bg)); }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 28px; }
+.crumbs { font: 16px/1.5 var(--serif); color: var(--sub); padding-top: 18px; }
+.crumbs a { text-decoration: none; }
+.crumbs a:hover { text-decoration: underline; }
+h1 { font-weight: normal; font-size: 44px; line-height: 1.15; margin: 6px 0 4px; color: var(--gold); }
+.lede { margin: 0 0 18px; max-width: 46em; text-wrap: balance; }
+h2 { font-weight: normal; font-size: 30px; margin: 36px 0 6px; color: var(--gold); }
+h2::before { content: '❧ '; color: var(--gold2); }
+h3 { font-weight: normal; font-size: 22px; line-height: 1.3; margin: 0; color: var(--gold); }
+.cols { display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 32px; align-items: start; }
+
+/* The map */
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font: 16px/1.4 var(--serif); margin-bottom: 14px; }
+.bar label { display: flex; align-items: center; gap: 8px; cursor: pointer; min-height: 36px; }
+.bar select, .bar button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--gold2); border-radius: 5px; height: 36px; padding: 0 10px; cursor: pointer; }
+.bar button { min-width: 36px; color: var(--gold); }
+.bar button:hover, .bar select:hover { background: var(--line); }
+.bar .zoom { display: flex; gap: 6px; margin-left: auto; }
+.switch input { appearance: none; margin: 0; width: 38px; height: 20px; border-radius: 10px; border: 1px solid var(--gold2); background: var(--panel); position: relative; cursor: pointer; }
+.switch input::after { content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--sub); transition: left 0.15s; }
+.switch input:checked { background: var(--gold2); }
+.switch input:checked::after { left: 20px; background: var(--text); }
+.stage { position: relative; overflow: hidden; aspect-ratio: 1; width: 100%; background: #000; border: 4px solid var(--frame); box-shadow: 0 0 0 1px var(--gold2), 0 12px 30px rgba(0, 0, 0, 0.5); border-radius: 3px; cursor: grab; user-select: none; -webkit-user-select: none; touch-action: pan-y; }
+.stage.zoomed { touch-action: none; }
+.stage.dragging { cursor: grabbing; }
+.stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.pins { position: absolute; inset: 0; pointer-events: none; }
+.pin { position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer; font: 15px/1 var(--serif); text-decoration: none; padding: 0; border: 0; background: none; color: #fff; }
+/* A place: a ring round its square, and its name beside it. */
+.place { width: var(--cell); height: var(--cell); min-width: 14px; min-height: 14px; }
+.place::before { content: ''; position: absolute; inset: -3px; border: 2px solid var(--gold); border-radius: 4px; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
+.place.dungeon::before { border-color: var(--delve); }
+.place span { position: absolute; white-space: nowrap; background: rgba(10, 4, 3, 0.86); border-radius: 3px; padding: 4px 6px; top: 50%; left: calc(100% + 6px); transform: translateY(-50%); }
+.place[data-side='l'] span { left: auto; right: calc(100% + 6px); }
+.place[data-side='t'] span { left: 50%; top: auto; bottom: calc(100% + 6px); transform: translateX(-50%); }
+.place[data-side='b'] span { left: 50%; top: calc(100% + 6px); transform: translateX(-50%); }
+.place:hover::before, .place:focus-visible::before { background: rgba(255, 220, 130, 0.35); }
+.place:hover, .place:focus-visible { z-index: 3; }
+.place:hover span, .place:focus-visible span { background: var(--gold); color: #1a0a04; }
+/* A thing in a place: the number it has in the list. */
+.num { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--gold); color: #1a0a04; border: 2px solid #1a0a04; font: 15px/1 var(--serif); flex: none; }
+.pin.num { box-shadow: 0 0 0 1px var(--gold); }
+.num.secret { background: var(--secret); }
+.pin.num:hover, .pin.on { z-index: 4; box-shadow: 0 0 0 3px #fff; }
+.spot { position: absolute; left: 0; top: 0; width: var(--cell); height: var(--cell); border: 2px solid #fff; box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; border-radius: 3px; }
+.card { position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 420px; background: var(--panel); border: 1px solid var(--gold2); border-radius: 6px; padding: 12px 44px 12px 16px; font-size: 17px; line-height: 1.45; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7); cursor: auto; user-select: text; -webkit-user-select: text; z-index: 6; }
+.card.top { bottom: auto; top: 12px; }
+.card p { margin: 4px 0 0; }
+.card .x { position: absolute; top: 4px; right: 4px; width: 36px; height: 36px; border: 0; background: none; color: var(--sub); font-size: 22px; cursor: pointer; }
+.map.full { position: fixed; inset: 0; z-index: 20; background: var(--bg); padding: 10px; display: flex; flex-direction: column; }
+.map.full .stage { flex: 1; aspect-ratio: auto; min-height: 0; }
+
+/* The rail and the lists */
+.rail { display: flex; flex-direction: column; gap: 16px; }
+.side { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 18px 20px; }
+.side h2 { font-size: 24px; margin: 0 0 6px; }
+.side h2::before { content: none; }
+.side h3 { font: 16px/1.5 var(--serif); color: var(--sub); margin: 14px 0 2px; }
+.browse { list-style: none; margin: 0; padding: 0; }
+.browse a, .browse .soon { display: flex; justify-content: space-between; text-decoration: none; padding: 3px 0; color: var(--text); font-size: 18px; }
+.browse a::after { content: '›'; color: var(--sub); }
+.browse a:hover { color: var(--gold); }
+.browse .soon { color: var(--sub); }
+.things { list-style: none; margin: 0; padding: 0; }
+.things li { border-top: 1px solid var(--line); }
+.things li:first-child { border-top: 0; }
+.things h3 { font: 20px/1.3 var(--serif); color: var(--gold); margin: 0; }
+.things p { margin: 3px 0 0; font-size: 17px; line-height: 1.5; }
+.veil { color: var(--sub); font: 16px/1.5 var(--serif); margin: 10px 0 0; }
+.veil button, .linkish { font: inherit; color: var(--gold); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+html:not(.secrets) .secret { display: none !important; }
+html.secrets .veil { display: none; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 32px; }
+.two p { margin: 6px 0 0; }
+table { border-collapse: collapse; width: 100%; font-size: 17px; margin-top: 8px; }
+th { text-align: left; font: 16px/1.5 var(--serif); color: var(--sub); }
+th, td { padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.n, th.n { text-align: right; padding-right: 22px; font-variant-numeric: tabular-nums; }
+.says { list-style: none; margin: 8px 0 0; padding: 0; }
+.says li { border-top: 1px solid var(--line); padding: 8px 0; }
+.says q { color: var(--text); }
+.says span { color: var(--sub); display: block; font: 16px/1.5 var(--serif); }
+.btn { display: inline-block; white-space: nowrap; padding: 10px 20px; border-radius: 6px; text-decoration: none; border: 1px solid var(--gold2); color: var(--gold); }
+.btn.primary { background: var(--gold); color: #1f0d04; }
+footer { border-top: 1px solid var(--line); margin-top: 36px; padding: 14px 0 40px; color: var(--sub); font: 15px/1.5 var(--serif); text-align: center; }
+@media (max-width: 900px) {
+  body { font-size: 17px; }
+  .wrap { padding: 0 16px; }
+  h1 { font-size: 36px; }
+  .cols, .two { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .place { min-width: 8px; min-height: 8px; }
+  .place::before { inset: -2px; }
+  .place span { font-size: 11px; padding: 3px 4px; }
+  .crowded .place:not(:hover, :focus-visible) span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+[hidden] { display: none !important; }
+.floors { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font: 16px/1.4 var(--serif); margin: 0 0 12px; }
+.floors button { font: inherit; min-width: 36px; height: 36px; padding: 0 10px; color: var(--gold); background: var(--panel); border: 1px solid var(--gold2); border-radius: 5px; cursor: pointer; }
+.floors button[aria-pressed='true'] { background: var(--gold); color: #1a0a04; }
+.prose { max-width: 46em; }
+.prose p { margin: 6px 0 12px; }
+.scroll { overflow-x: auto; }
+canvas.tile { width: 48px; height: 48px; image-rendering: pixelated; display: block; background: #000; border: 1px solid var(--line); }
+ol.steps { padding-left: 1.4em; }
+ol.steps li { margin: 6px 0; }
+/* The same thing on many squares: smaller, so a crowded floor stays readable. */
+.pin.num.also { width: 18px; height: 18px; margin: 3px; font-size: 11px; border-width: 1px; }
+.pin.box { width: var(--cell); height: var(--cell); border: 3px solid var(--secret); box-shadow: 0 0 0 1px #000, inset 0 0 0 1px #000; }
+.pin.box:hover, .pin.box.on { background: rgba(143, 199, 232, 0.4); }
+.num.boxed { background: none; border: 3px solid var(--secret); border-radius: 3px; }
+@media (max-width: 900px) { .pin.num { transform-origin: center; width: 20px; height: 20px; margin: 2px; font-size: 11px; } .pin.num.also { width: 14px; height: 14px; margin: 5px; font-size: 9px; } }
+/* ChangeNode's playlist: over the rail, or floated beside a page that has none. */
+.playlist { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.wrap > .playlist { float: right; width: 364px; margin: 8px 0 20px 32px; }
+.playlist .head { display: flex; align-items: center; justify-content: space-between; padding-left: 14px; font: 16px/1.4 var(--serif); }
+.playlist .head a { color: var(--gold); text-decoration: none; }
+.playlist .head a:hover { text-decoration: underline; }
+.playlist .x { width: 40px; height: 40px; border: 0; background: none; color: var(--sub); font-size: 22px; cursor: pointer; }
+.playlist .x:hover { color: var(--gold); }
+.playlist .screen { aspect-ratio: 16 / 9; background: #000; display: grid; place-items: center; }
+.playlist iframe { width: 100%; height: 100%; border: 0; display: block; }
+.no-playlist .playlist { display: none; }
+@media (max-width: 900px) { .wrap > .playlist { float: none; width: auto; margin: 8px 0 16px; } }
+/* Folded text: a heading that opens on a press. */
+summary { cursor: pointer; list-style: none; display: flex; align-items: center; gap: 12px; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: '›'; margin-left: auto; padding: 0 6px; color: var(--sub); font-size: 24px; line-height: 1; transition: transform 0.15s; }
+details[open] > summary::after { transform: rotate(90deg); }
+summary:hover h2, summary:hover h3 { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1px; }
+.fold { border-bottom: 1px solid var(--line); margin-top: 18px; }
+.fold > summary { padding: 6px 0; }
+.fold > summary h2 { margin: 0; }
+.fold > .text { padding: 2px 0 18px; }
+.fold + .fold, .secret + div > .fold:first-child { margin-top: 0; }
+.things summary, .things .still { min-height: 44px; padding: 8px 0; }
+.things .still { display: flex; align-items: center; gap: 12px; }
+.things .text { padding: 0 0 14px 36px; }
+.things li.on summary h3 { color: var(--text); }
+.says li:first-child { border-top: 0; }
+button, select, input { font-family: inherit; }
+.num { font-variant-numeric: lining-nums; }
+/* The numbers are old-style, and small for their size. */
+.num, .pin.num { font-size: 18px; }
+.pin.num.also { font-size: 14px; }
+@media (max-width: 900px) { .pin.num { font-size: 15px; } .pin.num.also { font-size: 11px; } }
+.fold { margin-top: 0; }
+.two { margin-top: 24px; }
+.two section > p { margin-top: 16px; }
+/* The main page's groups of places. */
+.group { border-top: 1px solid var(--line); }
+.side > div:first-of-type .group { border-top: 0; }
+.group summary { min-height: 44px; }
+.side .group h3 { font: 20px/1.3 var(--serif); color: var(--gold); margin: 0; }
+.group .browse { padding: 0 0 12px 14px; }
+.play { margin: 24px 0 0; text-align: center; }
+.play .btn { min-width: 300px; padding: 13px 28px; font-size: 20px; line-height: 1.6; text-align: center; }

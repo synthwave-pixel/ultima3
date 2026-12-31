@@ -249,6 +249,9 @@ jobs:
         env:
           VITE_BASE: /ultima3/
           VITE_LANDING: "1"
+      # The atlas (atlas/, its own static pages), copied in once the game is built: on the site alone, so the apps never
+      # carry it and the game's service worker never precaches it.
+      - run: cp -R ../atlas dist/atlas
       # The Flatpak repository: this run's own bundle, imported into a fresh OSTree repository and signed. A pruned
       # repository holds one commit anyway, so nothing needs keeping between deploys. flatpak and ostree come from the
       # cache kept per runner image, else the mirror (.github/actions/apt-install).

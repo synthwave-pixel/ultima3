@@ -73,7 +73,8 @@ export default defineConfig({
         // The Flatpak repository under /flatpak/ is fetched by flatpak and Discover, and a browser that has the
         // worker must get those files too, not be handed the game instead.
         // The same for the tile test page, which is never precached (matched with or without its query).
-        navigateFallbackDenylist: [/\/flatpak\//, /\/tiles\.html(\?|$)/],
+        // And the atlas under /atlas/, its own pages beside the game.
+        navigateFallbackDenylist: [/\/flatpak\//, /\/atlas\//, /\/tiles\.html(\?|$)/],
       },
     }),
   ],

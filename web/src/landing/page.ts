@@ -105,13 +105,14 @@ const WHATS_NEW: [string, string][] = [
 const GITHUB = `https://github.com/${REPO}`;
 const DOC = (file: string): string => `${GITHUB}/blob/main/${file}`;
 
-/** Find out more: the repository's pages a player would want, the issues, and the videos. `base` is the site's path. */
+/** Find out more: the repository's pages a player would want, the issues, the atlas, and the videos. `base` is the site's path. */
 const more = (base: string): [string, string, string][] => [
   ['Report an issue', `${GITHUB}/issues`, 'Bugs and suggestions, on GitHub.'],
   ['More information', DOC('README.md'), 'Install steps for each platform, controls and credits.'],
   ['What changed', DOC('README.md#what-changed'), "Each change from LairWare's version, by area. It's long."],
   ['Every tile set', `${base}tiles.html`, "Each look's tiles, animated as in the game."],
   ['Showcase saves', DOC('showcase/README.md'), "Saves to import, from the opening to Exodus's castle."],
+  ['Atlas & Guide', `${base}atlas/`, 'Maps of every town, castle and dungeon in Sosaria, with guides to quests, spells and monsters.'],
   ['History & Retrospective', 'https://youtu.be/N_m3u9MZ8NU', "Majuular's video about Ultima III."],
   ['ChangeNode on YouTube', 'https://www.youtube.com/@ChangeNode', 'Video essays on software and game development.'],
 ];

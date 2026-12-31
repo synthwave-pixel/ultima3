@@ -58,3 +58,14 @@ command line force one or the other, and `--new` and `--controller` do what
 the web version's `?new` and `?controller` flags do. The window must never
 be made with `fullscreen: false` said outright: on macOS that takes full
 screen away altogether, the green button and F11 with it.
+
+## The atlas
+
+[`atlas/`](atlas/) is the website's atlas (`/atlas/`): finished static
+pages, generated elsewhere, so change them there and copy the result here
+rather than editing them. The release's `site` job and `pages.yml` copy the
+folder into `web/dist/atlas` once the game is built. It stays out of
+`web/public`, which would put it in the desktop and Android apps and in the
+service worker's precache; `navigateFallbackDenylist` in
+`web/vite.config.ts` keeps an installed worker from answering `/atlas/`
+with the game.
