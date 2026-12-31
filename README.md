@@ -799,6 +799,15 @@ Every release, with the desktop and Android downloads, is on the
 web version is updated with each release, so it runs the same game as the
 apps.
 
+### v1.0.98, December 31, 2026
+
+- The website has an atlas, at
+  [synthwave-pixel.github.io/ultima3/atlas](https://synthwave-pixel.github.io/ultima3/atlas/):
+  maps of every town, castle and dungeon in Sosaria in each of the game's
+  looks, with guides to quests, equipment, spells and monsters. Secrets
+  stay hidden until you turn on Show secrets. The landing page links it
+  under Find out more. The game itself is unchanged.
+
 ### v1.0.97, December 26, 2026
 
 - The site's landing page says what the game is and what each download
