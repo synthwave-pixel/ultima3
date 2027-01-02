@@ -164,6 +164,7 @@ export async function getChest(world: World, io: GameIO, member: number, how: 'c
     if (!world.memberAlive(member)) return incapacitated(io);
   }
   const p = world.member(member);
+  let monsterHpRatio = 1;
 
   if (how !== 'steal') {
     if (world.party.location !== Location.Dungeon) {
@@ -177,6 +178,11 @@ export async function getChest(world: World, io: GameIO, member: number, how: 'c
       if (world.getXYDng(world.x, world.y) !== 0x40) return notHere(io);
       world.putXYDng(0, world.x, world.y);
     }
+
+    // A chest a fight left is spent in opening, and holds more where Weighted loot is on (Steal's are shop chests).
+    const key = world.chestKey(world.x, world.y);
+    if (world.weightedLoot) monsterHpRatio = world.monsterChests.get(key) ?? 1;
+    world.monsterChests.delete(key);
 
     if (world.chestTrapsArmed && world.rng.range(0, 255) <= 127) {
       const trap = world.rng.range(0, 255) & world.rng.range(0, 255) & 0x03;
@@ -231,6 +237,7 @@ export async function getChest(world: World, io: GameIO, member: number, how: 'c
   io.sound(Sound.Creak);
   let gold = world.rng.range(0, 100);
   if (gold < 30) gold += 30;
+  gold = lootGold(gold, monsterHpRatio);
   io.printMessage(Msg.Gold);
   io.print(`${gold}\n`);
   if (!addGold(world, gold, true)) {
@@ -238,6 +245,30 @@ export async function getChest(world: World, io: GameIO, member: number, how: 'c
     io.sound(Sound.Error1);
   }
   io.updateStats();
+  // The gear is rolled once, and again as often as the fight's chest is worth more (lootGearRolls).
+  for (let i = lootGearRolls(monsterHpRatio); i > 0; i--) gearLoot(world, io);
+}
+
+/**
+ * How many times a fight's chest holds what any chest does (Weighted loot): once for the weakest monster, rising
+ * in a straight line to three times for the toughest (monster HP ratio 7.5, combat.ts monsterHpRatio).
+ */
+export function lootFactor(monsterHpRatio: number): number {
+  return 1 + ((monsterHpRatio - 1) * 4) / 13;
+}
+
+/** A fight's chest's gold at its monster HP ratio: the usual roll times `lootFactor`, so the most a chest holds is 300. */
+export function lootGold(gold: number, monsterHpRatio: number): number {
+  return Math.round(gold * lootFactor(monsterHpRatio));
+}
+
+/** How many times a fight's chest rolls for a weapon or armour: `lootFactor` to the nearest whole, 1 to 3. */
+export function lootGearRolls(monsterHpRatio: number): number {
+  return Math.round(lootFactor(monsterHpRatio));
+}
+
+/** A chest's chance of a weapon or armour: a quarter of the time, one piece. */
+function gearLoot(world: World, io: GameIO): void {
   if (world.rng.range(0, 255) > 63) return;
 
   const names = world.resources.strings.WeaponsArmour;

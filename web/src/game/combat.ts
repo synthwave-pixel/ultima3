@@ -56,6 +56,14 @@ const Msg = {
 /** Monster starting hit points by tile index & 0x0F. (`monhpstart`) */
 const MONSTER_HP = [0x20, 0x20, 0xf0, 0xf0, 0xc0, 0x60, 0xa0, 0x80, 0x30, 0x50, 0x70, 0xa0, 0xc0, 0xe0, 0xf0, 0xf0];
 
+/**
+ * How hard this monster is to kill, for how much its chest holds (Weighted loot): its starting hit points over the
+ * weakest's, 1 for the weakest to 7.5 for the toughest. `monsterShape` is what `combat` is given.
+ */
+export function monsterHpRatio(monsterShape: number): number {
+  return Math.max(1, MONSTER_HP[(monsterShape >> 1) & 0x0f] / 0x20);
+}
+
 const MISSING = 255;
 
 /** How long a member has to act before the turn passes by itself. */
@@ -310,6 +318,7 @@ export async function attackMonster(world: World, io: GameIO, index: number, qui
   world.putXYVal(under, x, y);
   const shape = m.type(index) >> 1;
   const variant = m.variant(index);
+  if (world.weightedLoot && under !== 0) world.monsterChests.set(world.chestKey(x, y), monsterHpRatio(shape));
   m.clear(index);
   if (shape === 0x1e && world.party.shape !== 0x16) {
     world.putXYVal(MapValue.Frigate, x, y);

@@ -18,7 +18,7 @@ import { World, DungeonCell } from './world.ts';
 import { nextMapMode, VIEW_NAMES } from './automap.ts';
 import { type GameIO, Key, Sound, Music, deathSound } from './io.ts';
 import { what2, noGo } from './commands.ts';
-import { combat } from './combat.ts';
+import { combat, monsterHpRatio } from './combat.ts';
 import { cast, quickHeal, quickSafeChest, quickLight } from './spells.ts';
 import { QUICK_CAST_KEY, SAFE_CHEST_KEY, LIGHT_KEY, VIEW_MAP_KEY } from './context.ts';
 import { ageChars } from './turn.ts';
@@ -234,6 +234,7 @@ export async function runDungeon(world: World, io: GameIO): Promise<void> {
       if (world.rng.range(0, 0x82 + d.level) < 128) continue;
       const type = Math.min(6, world.rng.range(0, d.level + 2)) + 0x18;
       world.putXYDng(DungeonCell.Chest, world.x, world.y);
+      if (world.weightedLoot) world.monsterChests.set(world.chestKey(world.x, world.y), monsterHpRatio(type * 2));
       if (!(await quickFight(world, io, type * 2, 0))) await combat(world, io, type * 2, 0);
       io.clearTiles();
       continue;

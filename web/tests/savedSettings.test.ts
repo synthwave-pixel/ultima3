@@ -14,6 +14,7 @@ describe("a save's own settings", () => {
       balancedXp: false,
       shipHelp: false,
       timer: 'fast',
+      weightedLoot: true,
     });
     const save = savedCopy(classic);
 
@@ -28,6 +29,7 @@ describe("a save's own settings", () => {
       balancedXp: false,
       shipHelp: false,
       timer: 'fast',
+      weightedLoot: true,
     });
     expect(told).toBe(1); // so the page remembers them
   });
